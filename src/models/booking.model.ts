@@ -27,7 +27,6 @@ export interface IBooking extends Document {
   cancelledBy?: "User" | "Worker";
   cancellationReason?: string;
   paymentStatus: "Pending" | "Paid" | "Refunded";
-  paymentMethod?: "Cash";
   paidAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -82,10 +81,6 @@ const bookingSchema = new Schema<IBooking>(
       type: String,
       enum: ["Pending", "Paid", "Refunded"],
       default: "Pending",
-    },
-    paymentMethod: {
-      type: String,
-      enum: ["Cash"],
     },
     paidAt: { type: Date },
     expiresAt: { type: Date, required: true },

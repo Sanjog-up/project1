@@ -282,14 +282,11 @@ export const beWorker = async (req: Request, res: Response) => {
       );
     }
 
-    const access_token = generateJwtToken(userId);
-
     sendResponse(res, {
       message: "Successfully registered as worker",
       data: {
         workerId: workerProfile._id,
-        isVerified: workerProfile.isVerified,
-        access_token,
+        isVerified: workerProfile.isVerified
       },
       statusCode: 201,
     });

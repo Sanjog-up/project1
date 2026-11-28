@@ -31,7 +31,7 @@ const ACTIVE_JOB_STATUSES = [
 ];
 
 //! createbooking
-export const createBooking = (async (req: Request, res: Response) => {
+export const createBooking = async (req: Request, res: Response) => {
   const { serviceType, description, location, scheduledAt } = req.body ?? {};
   if (typeof serviceType !== "string" || !serviceType.trim()) {
     throw new AppError("Service type is required ", 400);
@@ -133,83 +133,81 @@ export const createBooking = (async (req: Request, res: Response) => {
     data: booking,
     statusCode: 201,
   });
-});
+};
 
 //! get available bookings for workers
 export const getAvailableBookings = async (req: Request, res: Response) => {
-    const worker = await WorkerProfile.findOne({ user: req.user!._id });
-    if (!worker) {
-      throw new AppError("Worker profile not found", 404);
-    }
-    if (!worker.isVerified) {
-      throw new AppError("Your acc is pending verification", 403);
-    }
-    const toNum = (v: unknown) =>
-      typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
-    const lng = toNum(req.query.lng);
-    const lat = toNum(req.query.lat);
-    if (
-      req.query.lng === undefined ||
-      req.query.lat === undefined ||
-      req.query.lng === null ||
-      req.query.lat === null ||
-      !Number.isFinite(lng) ||
-      !Number.isFinite(lat) ||
-      lng < -180 ||
-      lng > 180 ||
-      lat < -90 ||
-      lat > 90
-    ) {
-      throw new AppError("Invalid or missing coordinates", 400);
-    }
+  const worker = await WorkerProfile.findOne({ user: req.user!._id });
+  if (!worker) {
+    throw new AppError("Worker profile not found", 404);
+  }
+  if (!worker.isVerified) {
+    throw new AppError("Your acc is pending verification", 403);
+  }
+  const toNum = (v: unknown) =>
+    typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  const lng = toNum(req.query.lng);
+  const lat = toNum(req.query.lat);
+  if (
+    req.query.lng === undefined ||
+    req.query.lat === undefined ||
+    req.query.lng === null ||
+    req.query.lat === null ||
+    !Number.isFinite(lng) ||
+    !Number.isFinite(lat) ||
+    lng < -180 ||
+    lng > 180 ||
+    lat < -90 ||
+    lat > 90
+  ) {
+    throw new AppError("Invalid or missing coordinates", 400);
+  }
 
-    const requestedRadius = Math.min(
-      Math.max(Number(req.query.radius) || DEFAULT_RADIUS_KM, 1),
-      MAX_RADIUS_KM,
-    );
+  const requestedRadius = Math.min(
+    Math.max(Number(req.query.radius) || DEFAULT_RADIUS_KM, 1),
+    MAX_RADIUS_KM,
+  );
 
-    const radiusKm = Math.min(requestedRadius, worker.serviceRadiusKm);
+  const radiusKm = Math.min(requestedRadius, worker.serviceRadiusKm);
 
-    const filter: Record<string, unknown> = {
-      status: BookingStatus.Requested,
-      expiresAt: { $gt: new Date() }, // Only fetch bookings that haven't expired
-      location: {
-        $near: {
-          $geometry: { type: "Point", coordinates: [lng, lat] },
-          $maxDistance: radiusKm * 1000, // convert km to meters
-        },
+  const filter: Record<string, unknown> = {
+    status: BookingStatus.Requested,
+    expiresAt: { $gt: new Date() }, // Only fetch bookings that haven't expired
+    location: {
+      $near: {
+        $geometry: { type: "Point", coordinates: [lng, lat] },
+        $maxDistance: radiusKm * 1000, // convert km to meters
       },
-    };
-    const wanted =
-      typeof req.query.serviceType === "string"
-        ? req.query.serviceType.trim().toLowerCase()
-        : undefined;
-    filter.serviceType = {
-      $in: wanted ? worker.skills.filter((s) => s === wanted) : worker.skills,
-    };
-
-    const raw = await Booking.find(filter)
-      .limit(POOL_LIMIT)
-      .select("-location.address")
-      .populate("customer", "full_name")
-      .lean();
-
-    const bookings = raw.map((b) => ({
-      ...b,
-      location: {
-        ...b.location,
-        coordinates: b.location.coordinates.map(
-          (c) => Math.round(c * 100) / 100,
-        ),
-      },
-    }));
-
-    sendResponse(res, {
-      message: "Available bookings fetched",
-      data: { bookings, radiusKm },
-      statusCode: 200,
-    });
+    },
   };
+  const wanted =
+    typeof req.query.serviceType === "string"
+      ? req.query.serviceType.trim().toLowerCase()
+      : undefined;
+  filter.serviceType = {
+    $in: wanted ? worker.skills.filter((s) => s === wanted) : worker.skills,
+  };
+
+  const raw = await Booking.find(filter)
+    .limit(POOL_LIMIT)
+    .select("-location.address")
+    .populate("customer", "full_name")
+    .lean();
+
+  const bookings = raw.map((b) => ({
+    ...b,
+    location: {
+      ...b.location,
+      coordinates: b.location.coordinates.map((c) => Math.round(c * 100) / 100),
+    },
+  }));
+
+  sendResponse(res, {
+    message: "Available bookings fetched",
+    data: { bookings, radiusKm },
+    statusCode: 200,
+  });
+};
 
 //! accept booking
 export const acceptBooking = async (req: Request, res: Response) => {
@@ -239,7 +237,7 @@ export const acceptBooking = async (req: Request, res: Response) => {
       429,
     );
   }
-  
+
   const booking = await Booking.findOneAndUpdate(
     {
       _id: id,
@@ -256,9 +254,8 @@ export const acceptBooking = async (req: Request, res: Response) => {
     { returnDocument: "after" },
   );
   if (!booking) {
-    await WorkerProfile.updateOne(
+    await WorkerProfile.find(
       { _id: worker._id },
-      { $inc: { scheduledJobsCount: -1 } },
     );
     throw new AppError(
       "Booking not found or not in a state to be accepted",
@@ -279,7 +276,8 @@ const parseId = (id: unknown) => {
   }
   return id;
 };
-const workerStep = async(from: BookingStatus, to: BookingStatus, message: string) =>
+
+const workerStep = (from: BookingStatus, to: BookingStatus, message: string) =>
   async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     const booking = await Booking.findOneAndUpdate(
@@ -313,24 +311,24 @@ export const startWork = workerStep(
 
 //! booking completion
 export const completeBooking = async (req: Request, res: Response) => {
-    const id = parseId(req.params.id);
-    const booking = await Booking.findOneAndUpdate(
-      { _id: id, worker: req.user!._id, status: BookingStatus.InProgress },
-      { $set: { status: BookingStatus.Completed, completedAt: new Date() } },
-      { returnDocument: "after" },
+  const id = parseId(req.params.id);
+  const booking = await Booking.findOneAndUpdate(
+    { _id: id, worker: req.user!._id, status: BookingStatus.InProgress },
+    { $set: { status: BookingStatus.Completed, completedAt: new Date() } },
+    { returnDocument: "after" },
+  );
+  if (!booking) {
+    throw new AppError(
+      "Booking not found or it is not in InProgress status",
+      409,
     );
-    if (!booking) {
-      throw new AppError(
-        "Booking not found or it is not in InProgress status",
-        409,
-      );
-    }
-    sendResponse(res, {
-      message: "Booking completed successfully",
-      data: booking,
-      statusCode: 200,
-    });
-  };
+  }
+  sendResponse(res, {
+    message: "Booking completed successfully",
+    data: booking,
+    statusCode: 200,
+  });
+};
 
 //! COD payment confirmation by worker
 export const markPaid = async (req: Request, res: Response) => {
@@ -360,45 +358,45 @@ export const markPaid = async (req: Request, res: Response) => {
 
 //! booking release
 export const releaseBooking = async (req: Request, res: Response) => {
-    const id = parseId(req.params.id);
-    const filter: Record<string, unknown> = {
-      _id: id,
-      worker: req.user!._id,
-      status: { $in: [BookingStatus.Accepted, BookingStatus.EnRoute] },
-    };
-    const currentBooking = await Booking.findOne(filter);
-    if (!currentBooking) {
-      throw new AppError(
-        "Booking not found or it is not in Accepted or EnRoute status",
-        409,
-      );
-    }
-    const booked =
-      currentBooking.scheduledAt && currentBooking.expiresAt > new Date();
-    const expiresAt = booked
-      ? currentBooking.scheduledAt
-      : new Date(Date.now() + booking_exp_time * 60 * 1000); // 15 minutes from now
-
-    const booking = await Booking.findOneAndUpdate(
-      filter,
-      {
-        $set: { status: BookingStatus.Requested, expiresAt },
-        $unset: { worker: 1 },
-      },
-      { returnDocument: "after" },
-    );
-    if (!booking) {
-      throw new AppError(
-        "Booking not found or it is not in Accepted or EnRoute status",
-        409,
-      );
-    }
-    sendResponse(res, {
-      message: "Booking released successfully",
-      data: booking,
-      statusCode: 200,
-    });
+  const id = parseId(req.params.id);
+  const filter: Record<string, unknown> = {
+    _id: id,
+    worker: req.user!._id,
+    status: { $in: [BookingStatus.Accepted, BookingStatus.EnRoute] },
   };
+  const currentBooking = await Booking.findOne(filter);
+  if (!currentBooking) {
+    throw new AppError(
+      "Booking not found or it is not in Accepted or EnRoute status",
+      409,
+    );
+  }
+  const booked =
+    currentBooking.scheduledAt && currentBooking.expiresAt > new Date();
+  const expiresAt = booked
+    ? currentBooking.scheduledAt
+    : new Date(Date.now() + booking_exp_time * 60 * 1000); // 15 minutes from now
+
+  const booking = await Booking.findOneAndUpdate(
+    filter,
+    {
+      $set: { status: BookingStatus.Requested, expiresAt },
+      $unset: { worker: 1 },
+    },
+    { returnDocument: "after" },
+  );
+  if (!booking) {
+    throw new AppError(
+      "Booking not found or it is not in Accepted or EnRoute status",
+      409,
+    );
+  }
+  sendResponse(res, {
+    message: "Booking released successfully",
+    data: booking,
+    statusCode: 200,
+  });
+};
 
 //! cancel booking
 export const cancelBooking = async (req: Request, res: Response) => {
@@ -444,42 +442,40 @@ export const cancelBooking = async (req: Request, res: Response) => {
 
 //! get my bookings
 export const getAllBookings = async (req: Request, res: Response) => {
-    const me = req.user!._id;
-    const { page, limit, skip } = getPagination(req.query);
+  const me = req.user!._id;
+  const { page, limit, skip } = getPagination(req.query);
 
-    const filter: Record<string, unknown> = {
-      $or: [{ customer: me }, { worker: me }],
-    };
-    if (typeof req.query.status === "string") {
-      if (
-        !Object.values(BookingStatus).includes(
-          req.query.status as BookingStatus,
-        )
-      ) {
-        throw new AppError("Invalid status filter", 400);
-      }
-      filter.status = req.query.status;
-    }
-
-    const [bookings, total] = await Promise.all([
-      Booking.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .populate([
-          { path: "customer", select: "full_name +phone" },
-          { path: "worker", select: "full_name +phone" },
-        ])
-        .lean(),
-      Booking.countDocuments(filter),
-    ]);
-
-    sendResponse(res, {
-      message: "All bookings fetched",
-      data: { bookings, total, page, pages: Math.ceil(total / limit) },
-      statusCode: 200,
-    });
+  const filter: Record<string, unknown> = {
+    $or: [{ customer: me }, { worker: me }],
   };
+  if (typeof req.query.status === "string") {
+    if (
+      !Object.values(BookingStatus).includes(req.query.status as BookingStatus)
+    ) {
+      throw new AppError("Invalid status filter", 400);
+    }
+    filter.status = req.query.status;
+  }
+
+  const [bookings, total] = await Promise.all([
+    Booking.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate([
+        { path: "customer", select: "full_name +phone" },
+        { path: "worker", select: "full_name +phone" },
+      ])
+      .lean(),
+    Booking.countDocuments(filter),
+  ]);
+
+  sendResponse(res, {
+    message: "All bookings fetched",
+    data: { bookings, total, page, pages: Math.ceil(total / limit) },
+    statusCode: 200,
+  });
+};
 
 //! expire bookings
 export const expireBookings = () => {
@@ -496,21 +492,20 @@ export const expireBookings = () => {
 };
 
 //! get booking by ID
-export const getBookingById = 
-  async (req: Request, res: Response) => {
-    const id = parseId(req.params.id);
-    const booking = await Booking.findOne({
-      _id: id,
-      $or: [{ customer: req.user!._id }, { worker: req.user!._id }],
-    })
-      .populate("customer worker", "full_name +phone")
-      .lean();
-    if (!booking) {
-      throw new AppError("Booking not found", 404);
-    }
-    sendResponse(res, {
-      message: "Booking fetched successfully",
-      data: booking,
-      statusCode: 200,
-    });
-  };
+export const getBookingById = async (req: Request, res: Response) => {
+  const id = parseId(req.params.id);
+  const booking = await Booking.findOne({
+    _id: id,
+    $or: [{ customer: req.user!._id }, { worker: req.user!._id }],
+  })
+    .populate("customer worker", "full_name +phone")
+    .lean();
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+  sendResponse(res, {
+    message: "Booking fetched successfully",
+    data: booking,
+    statusCode: 200,
+  });
+};

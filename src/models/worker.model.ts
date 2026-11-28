@@ -4,7 +4,6 @@ import User from "./user.models";
 
 const documentScheme = new mongoose.Schema(
   {
-    path: { type: String },
     public_id: { type: String, required: true },
     format: { type: String}
   },

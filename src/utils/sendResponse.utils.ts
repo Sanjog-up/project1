@@ -13,13 +13,9 @@ type TResponse<T> = {
     }
 };
 
-export const sendResponse = <T>(res: Response, data: TResponse<any>)=> {
-    res.status(data.statusCode).json({
-        message: data.message,
-        data: data.data,
-        pagination: data.meta,
-        status: "success",
-        success: true,
-        meta: data.meta
-    });
+export const sendResponse = <T>(res: Response, 
+    {message, data, statusCode, meta}: 
+    TResponse<T>
+)=> {
+    res.status(statusCode).json({ status: "success", success: true, message, data, meta});
 };
