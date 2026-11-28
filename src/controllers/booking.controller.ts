@@ -26,6 +26,11 @@ const ACTIVE_BOOKING_STATUSES = [
   BookingStatus.EnRoute,
   BookingStatus.InProgress,
 ];
+const ACTIVE_JOB_STATUSES = [
+  BookingStatus.Accepted,
+  BookingStatus.EnRoute,
+  BookingStatus.InProgress,
+];
 
 //! createbooking
 export const createBooking = catchAsync(async (req: Request, res: Response) => {
@@ -238,43 +243,32 @@ export const acceptBooking = catchAsync(async (req: Request, res: Response) => {
     throw new AppError("Your acc is pending verification", 403);
   }
 
-  const reserved = await WorkerProfile.findOneAndUpdate(
-    {
-      _id: worker._id,
-      scheduledJobsCount: { $lt: MAX_ACTIVE_JOBS_PER_WORKER },
-    },
-    { $inc: { scheduledJobsCount: 1 } },
-  );
-  if (!reserved) {
+  const activeJobsCount = await Booking.countDocuments({
+    worker: req.user!._id,
+    status: { $in: ACTIVE_JOB_STATUSES },
+  });
+  if (activeJobsCount >= MAX_ACTIVE_JOBS_PER_WORKER) {
     throw new AppError(
       `You can only have a maximum of ${MAX_ACTIVE_JOBS_PER_WORKER} active jobs at a time`,
-      409,
+      429,
     );
   }
-  let booking;
-  try {
-    booking = await Booking.findOneAndUpdate(
-      {
-        _id: id,
-        status: BookingStatus.Requested,
-        expiresAt: { $gt: new Date() },
-        serviceType: { $in: worker.skills },
+  
+  const booking = await Booking.findOneAndUpdate(
+    {
+      _id: id,
+      status: BookingStatus.Requested,
+      expiresAt: { $gt: new Date() },
+      serviceType: { $in: worker.skills },
+    },
+    {
+      $set: {
+        status: BookingStatus.Accepted,
+        worker: req.user!._id,
       },
-      {
-        $set: {
-          status: BookingStatus.Accepted,
-          worker: req.user!._id,
-        },
-      },
-      { returnDocument: "after" },
-    );
-  } catch (error) {
-    await WorkerProfile.updateOne(
-      { _id: worker._id },
-      { $inc: { scheduledJobsCount: -1 } },
-    );
-    throw error;
-  }
+    },
+    { returnDocument: "after" },
+  );
   if (!booking) {
     await WorkerProfile.updateOne(
       { _id: worker._id },
@@ -346,10 +340,6 @@ export const completeBooking = catchAsync(
         409,
       );
     }
-    await WorkerProfile.updateOne(
-      { user: req.user!._id, scheduledJobsCount: { $gt: 0 } },
-      { $inc: { scheduledJobsCount: -1 } },
-    );
     sendResponse(res, {
       message: "Booking completed successfully",
       data: booking,
@@ -420,11 +410,6 @@ export const releaseBooking = catchAsync(
         409,
       );
     }
-     await WorkerProfile.updateOne(
-      { user: req.user!._id, scheduledJobsCount: { $gt: 0 } },
-      { $inc: { scheduledJobsCount: -1 } },
-    );
-
     sendResponse(res, {
       message: "Booking released successfully",
       data: booking,
@@ -466,12 +451,6 @@ export const cancelBooking = catchAsync(async (req: Request, res: Response) => {
     throw new AppError(
       "Booking not found or it can no longer be cancelled",
       409,
-    );
-  }
-  if(booking.worker) {
-    await WorkerProfile.updateOne(
-      { user: booking.worker, scheduledJobsCount: { $gt: 0 } },
-      { $inc: { scheduledJobsCount: -1 } },
     );
   }
   sendResponse(res, {
