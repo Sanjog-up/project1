@@ -1,4 +1,4 @@
-import { Response, Request, NextFunction } from "express";
+import { Response, Request } from "express";
 import AppError from "../utils/appError.utils";
 import User from "../models/user.models";
 import {
@@ -6,7 +6,6 @@ import {
   sendFileToCloudinary,
 } from "../utils/cloudinary.utils";
 import { sendResponse } from "../utils/sendResponse.utils";
-import { catchAsync } from "../utils/catchAsync.utils";
 import { comparePassword, hashPassword } from "../utils/bcrypt.utils";
 import { generateJwtToken } from "../utils/jwt.utils";
 import { WorkerProfile } from "../models/worker.model";
@@ -15,7 +14,7 @@ import { Service } from "../models/services.model";
 import { parseJsonField } from "../utils/parseJsonField.utils";
 
 const folder = "/profile_image";
-export const Register = catchAsync(async (req: Request, res: Response) => {
+export const Register = async (req: Request, res: Response) => {
   const { full_name, email, password, phone } = req.body ?? {};
   const image = req.file;
   if (
@@ -84,10 +83,10 @@ export const Register = catchAsync(async (req: Request, res: Response) => {
     data: { user, access_token },
     statusCode: 201,
   });
-});
+};
 
 //! login
-export const login = catchAsync(async (req: Request, res: Response) => {
+export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body ?? {};
 
   if (typeof email !== "string" || !email) {
@@ -117,19 +116,19 @@ export const login = catchAsync(async (req: Request, res: Response) => {
     data: { user, access_token },
     statusCode: 200,
   });
-});
+};
 
 //! logout
-export const logout = catchAsync(async (req: Request, res: Response) => {
+export const logout = async (_req: Request, res: Response) => {
   sendResponse(res, {
     message: "Logged out successfully",
     statusCode: 200,
     data: null,
   });
-});
+};
 
 //! sign up as worker
-export const beWorker = catchAsync(async (req: Request, res: Response) => {
+export const beWorker = async (req: Request, res: Response) => {
   const userId = req.user!._id;
 
   if (req.user!.role !== Role.USER) {
@@ -315,7 +314,7 @@ export const beWorker = catchAsync(async (req: Request, res: Response) => {
     ]);
     throw err;
   }
-});
+};
 
 
 export const me = (async (req: Request, res: Response) => {

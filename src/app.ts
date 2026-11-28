@@ -1,7 +1,6 @@
 import express from "express";
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import userRoutes from "./routes/user.routes";
 import authRoutes from "./routes/auth.routes";
@@ -32,12 +31,10 @@ if (ENV_CONFIG.node_env === "production") app.set("trust proxy", 1); // trust fi
 
 app.use(
   cors({
-    origin: ENV_CONFIG.allow_origin.split(",").map((origin) => origin.trim()),
-    credentials: true,
+    origin: ENV_CONFIG.allow_origin.split(",").map((origin) => origin.trim())
   }),
 );
 app.use(helmet());
-app.use(cookieParser());
 app.use(generalLimiter);
 
 app.use(express.json({ limit: "1mb" }));
@@ -46,7 +43,7 @@ app.use((req, _res, next) => {
   next();
 });
 
-app.get("/", (req: Request, res: Response) => {
+app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
     message: "server is up and running",
     status: "success",

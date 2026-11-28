@@ -1,14 +1,12 @@
 import { Request, Response } from "express";
 import { Role } from "../types/enum.types";
 import AppError from "../utils/appError.utils";
-import { catchAsync } from "../utils/catchAsync.utils";
 import { WorkerProfile } from "../models/worker.model";
 import { sendResponse } from "../utils/sendResponse.utils";
 import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.config";
 
-export const setAvailability = catchAsync(
-  async (req: Request, res: Response) => {
+export const setAvailability = async (req: Request, res: Response) => {
     if (req.user!.role !== Role.WORKER) {
       throw new AppError("Only workers can update availablity", 403);
     }
@@ -27,10 +25,9 @@ export const setAvailability = catchAsync(
       data: worker,
       statusCode: 200,
     });
-  },
-);
+  };
 
-export const verifyWorker = catchAsync(async (req: Request, res: Response) => {
+export const verifyWorker = async (req: Request, res: Response) => {
   const { id } = req.params;
   if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
     throw new AppError("Invalid worker id", 400);
@@ -46,10 +43,9 @@ export const verifyWorker = catchAsync(async (req: Request, res: Response) => {
     data: worker,
     statusCode: 200,
   });
-});
+};
 
-export const getWorkerDocuments = catchAsync(
-  async (req: Request, res: Response) => {
+export const getWorkerDocuments = async (req: Request, res: Response) => {
     const { id } = req.params;
     if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
       throw new AppError("Invalid worker id", 400);
@@ -86,10 +82,9 @@ export const getWorkerDocuments = catchAsync(
       },
       statusCode: 200,
     });
-  },
-);
+  };
 
-export const listPendingWorkers = catchAsync(
+export const listPendingWorkers = 
   async (_req: Request, res: Response) => {
     const workers = await WorkerProfile.find({ isVerified: false })
       .select("skills bio experience createdAt")
@@ -100,5 +95,4 @@ export const listPendingWorkers = catchAsync(
       data: workers,
       statusCode: 200,
     });
-  },
-);
+  };

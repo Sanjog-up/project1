@@ -15,7 +15,6 @@ export default defineConfig({
       CLOUDINARY_API_KEY: "123456",
       CLOUDINARY_API_SECRET: "fake-secret",
       ALLOW_ORIGIN: "http://localhost:3000",
-      COOKIE_EXPIRY: "7",
     },
   },
 });

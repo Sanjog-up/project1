@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import { Booking, BookingStatus } from "../models/booking.model";
-import { catchAsync } from "../utils/catchAsync.utils";
 import { sendResponse } from "../utils/sendResponse.utils";
 import AppError from "../utils/appError.utils";
 import { Role } from "../types/enum.types";
@@ -33,7 +32,7 @@ const ACTIVE_JOB_STATUSES = [
 ];
 
 //! createbooking
-export const createBooking = catchAsync(async (req: Request, res: Response) => {
+export const createBooking = (async (req: Request, res: Response) => {
   const { serviceType, description, location, scheduledAt } = req.body ?? {};
   if (req.user!.role !== Role.USER) {
     throw new AppError("Only users can create bookings", 403);
@@ -141,8 +140,7 @@ export const createBooking = catchAsync(async (req: Request, res: Response) => {
 });
 
 //! get available bookings for workers
-export const getAvailableBookings = catchAsync(
-  async (req: Request, res: Response) => {
+export const getAvailableBookings = async (req: Request, res: Response) => {
     if (req.user!.role !== Role.WORKER) {
       throw new AppError("Only workers can view available bookings", 403);
     }
@@ -218,11 +216,10 @@ export const getAvailableBookings = catchAsync(
       data: { bookings, radiusKm },
       statusCode: 200,
     });
-  },
-);
+  };
 
 //! accept booking
-export const acceptBooking = catchAsync(async (req: Request, res: Response) => {
+export const acceptBooking = async (req: Request, res: Response) => {
   if (req.user!.role !== Role.WORKER) {
     throw new AppError("Only workers can accept bookings", 403);
   }
@@ -284,7 +281,7 @@ export const acceptBooking = catchAsync(async (req: Request, res: Response) => {
     data: booking,
     statusCode: 200,
   });
-});
+};
 
 //! booking lifecycle (Accepted -> EnRoute -> InProgress)
 const parseId = (id: unknown) => {
@@ -294,7 +291,7 @@ const parseId = (id: unknown) => {
   return id;
 };
 const workerStep = async(from: BookingStatus, to: BookingStatus, message: string) =>
-  catchAsync(async (req: Request, res: Response) => {
+  async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     const booking = await Booking.findOneAndUpdate(
       { _id: id, worker: req.user!._id, status: from },
@@ -312,7 +309,7 @@ const workerStep = async(from: BookingStatus, to: BookingStatus, message: string
       data: booking,
       statusCode: 200,
     });
-  });
+  };
 
 export const markEnRoute = workerStep(
   BookingStatus.Accepted,
@@ -326,8 +323,7 @@ export const startWork = workerStep(
 );
 
 //! booking completion
-export const completeBooking = catchAsync(
-  async (req: Request, res: Response) => {
+export const completeBooking = async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     const booking = await Booking.findOneAndUpdate(
       { _id: id, worker: req.user!._id, status: BookingStatus.InProgress },
@@ -345,11 +341,10 @@ export const completeBooking = catchAsync(
       data: booking,
       statusCode: 200,
     });
-  },
-);
+  };
 
 //! COD payment confirmation by worker
-export const markPaid = catchAsync(async (req: Request, res: Response) => {
+export const markPaid = async (req: Request, res: Response) => {
   const id = parseId(req.params.id);
   const booking = await Booking.findOneAndUpdate(
     {
@@ -372,11 +367,10 @@ export const markPaid = catchAsync(async (req: Request, res: Response) => {
     data: booking,
     statusCode: 200,
   });
-});
+};
 
 //! booking release
-export const releaseBooking = catchAsync(
-  async (req: Request, res: Response) => {
+export const releaseBooking = async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     const filter: Record<string, unknown> = {
       _id: id,
@@ -415,11 +409,10 @@ export const releaseBooking = catchAsync(
       data: booking,
       statusCode: 200,
     });
-  },
-);
+  };
 
 //! cancel booking
-export const cancelBooking = catchAsync(async (req: Request, res: Response) => {
+export const cancelBooking = async (req: Request, res: Response) => {
   const id = parseId(req.params.id);
   const cancellationReason =
     typeof req.body?.reason === "string"
@@ -458,11 +451,10 @@ export const cancelBooking = catchAsync(async (req: Request, res: Response) => {
     data: booking,
     statusCode: 200,
   });
-});
+};
 
 //! get my bookings
-export const getAllBookings = catchAsync(
-  async (req: Request, res: Response) => {
+export const getAllBookings = async (req: Request, res: Response) => {
     const me = req.user!._id;
     const { page, limit, skip } = getPagination(req.query);
 
@@ -498,8 +490,7 @@ export const getAllBookings = catchAsync(
       data: { bookings, total, page, pages: Math.ceil(total / limit) },
       statusCode: 200,
     });
-  },
-);
+  };
 
 //! expire bookings
 export const expireBookings = () => {
@@ -516,7 +507,7 @@ export const expireBookings = () => {
 };
 
 //! get booking by ID
-export const getBookingById = catchAsync(
+export const getBookingById = 
   async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     const booking = await Booking.findOne({
@@ -533,5 +524,4 @@ export const getBookingById = catchAsync(
       data: booking,
       statusCode: 200,
     });
-  },
-);
+  };

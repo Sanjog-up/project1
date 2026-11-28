@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 import { Service } from "../models/services.model";
-import { catchAsync } from "../utils/catchAsync.utils";
 import { sendResponse } from "../utils/sendResponse.utils";
 import AppError from "../utils/appError.utils";
 
@@ -11,13 +10,13 @@ const isValidPrice = (price: number) : price is number =>
     typeof price === "number" && price >= 1 && Number.isFinite(price);
 
 //! list all services 
-export const listServices = catchAsync(async (req: Request, res: Response) => {
+export const listServices = async (req: Request, res: Response) => {
     const services = await Service.find({ isActive: true }).sort({ name: 1 }).lean();
     sendResponse(res, { message: "Services fetched successfully", data: services, statusCode: 200 });
-});
+};
 
 //! create a new service
-export const createService = catchAsync(async (req: Request, res: Response) => {
+export const createService = async (req: Request, res: Response) => {
     const { name, description, price } = req.body;
 
     if (typeof name !== "string" || name.trim().length < 3) {
@@ -41,10 +40,10 @@ export const createService = catchAsync(async (req: Request, res: Response) => {
         data: service, 
         statusCode: 201 
     });
-});
+};
 
 //! update service 
-export const updateService = catchAsync(async (req: Request, res: Response) => {
+export const updateService = async (req: Request, res: Response) => {
     const { id } = req.params;
     if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
         throw new AppError("Invalid service ID", 400);
@@ -90,10 +89,10 @@ export const updateService = catchAsync(async (req: Request, res: Response) => {
     }
 
     sendResponse(res, { message: "Service updated successfully", data: service, statusCode: 200 });
-});
+};
 
 //! get service by id
-export const getServiceById = catchAsync(async (req: Request, res: Response) => {
+export const getServiceById = async (req: Request, res: Response) => {
     const { id } = req.params;
     if (typeof id !== "string" ) {
         throw new AppError("Invalid service ID", 400);
@@ -110,4 +109,4 @@ export const getServiceById = catchAsync(async (req: Request, res: Response) => 
         message: "Service fetched successfully", 
         data: service, 
         statusCode: 200 });
-});
+};

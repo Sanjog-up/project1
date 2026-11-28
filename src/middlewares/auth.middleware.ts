@@ -22,7 +22,6 @@ declare global {
 
 export const authenticate = (roles?: Role[]) =>
   async (req: Request, _res: Response, next: NextFunction) => {
-    try {
       const header = req.headers.authorization;
       if (!header?.startsWith("Bearer ")) throw new AppError("Not logged in", 401);
 
@@ -46,7 +45,4 @@ export const authenticate = (roles?: Role[]) =>
         role: user.role as Role,
       };
       next();
-    } catch (error) {
-      next(error);
-    }
-  };
+    } 

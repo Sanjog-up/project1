@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
-import { catchAsync } from "../utils/catchAsync.utils";
 import { sendResponse } from "../utils/sendResponse.utils";
 import AppError from "../utils/appError.utils";
 import { Rating, RatedRole } from "../models/rating.model";
@@ -9,7 +8,7 @@ import { WorkerProfile } from "../models/worker.model";
 import { Role } from "../types/enum.types";
 import User from "../models/user.models";
 
-export const createRating = catchAsync(async (req: Request, res: Response) => {
+export const createRating = async (req: Request, res: Response) => {
   const { bookingId, score, comment } = req.body ?? {};
   const me = req.user!._id;
 
@@ -80,10 +79,9 @@ export const createRating = catchAsync(async (req: Request, res: Response) => {
     data: rating,
     statusCode: 201,
   });
-});
+};
 
-export const getRatingsForUser = catchAsync(
-  async (req: Request, res: Response) => {
+export const getRatingsForUser = async (req: Request, res: Response) => {
     const { userId } = req.params;
     if (!mongoose.isValidObjectId(userId)) {
       throw new AppError("invalid userId", 400);
@@ -100,5 +98,4 @@ export const getRatingsForUser = catchAsync(
       data: ratings,
       statusCode: 200,
     });
-  },
-);
+  };

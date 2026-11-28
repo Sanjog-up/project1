@@ -16,16 +16,6 @@ const ENV_CONFIG = {
      cloudinary_api_secret: process.env.CLOUDINARY_API_SECRET!!,
      cloudinary_folder: process.env.CLOUDINARY_ROOT_FOLDER || "service-marketplace",
 
-    //! cookie
-    cookie_express: process.env.COOKIE_EXPIRY!!, 
-
-    //! email
-    smtp_host: process.env.SMTP_HOST!!,
-    smtp_service: process.env.SMTP_SERVICE!!,  
-    smtp_port: process.env.SMTP_PORT!!,
-    smtp_user: process.env.SMTP_USER!!,
-    smtp_pass: process.env.SMTP_PASS!!,
-
     //! origins
     allow_origin: process.env.ALLOW_ORIGIN!!, 
 };
@@ -38,7 +28,6 @@ const required = [
     "CLOUDINARY_API_KEY",
     "CLOUDINARY_API_SECRET",
     "ALLOW_ORIGIN",
-    "COOKIE_EXPIRY",
 ] as const;
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
