@@ -106,7 +106,7 @@ export const createBooking = catchAsync(async (req: Request, res: Response) => {
   if (activeBookingsCount >= MAX_ACTIVE_BOOKINGS_PER_CUSTOMER) {
     throw new AppError(
       `You can only have a maximum of ${MAX_ACTIVE_BOOKINGS_PER_CUSTOMER} active bookings at a time`,
-      429,
+      409,
     );
   }
 
@@ -293,7 +293,7 @@ const parseId = (id: unknown) => {
   }
   return id;
 };
-const workerStep = (from: BookingStatus, to: BookingStatus, message: string) =>
+const workerStep = async(from: BookingStatus, to: BookingStatus, message: string) =>
   catchAsync(async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     const booking = await Booking.findOneAndUpdate(
