@@ -1,10 +1,10 @@
-import { NextFunction, Request, Response } from "express";
+import { Request, Response } from "express";
 import User from "../models/user.models";
 import { sendResponse } from "../utils/sendResponse.utils";
 import AppError from "../utils/appError.utils";
 import mongoose from "mongoose";
 
-export const getAllUsers = async (req: Request, res:Response, next: NextFunction) => {
+export const getAllUsers = async (req: Request, res:Response) => {
     const page = Math.max(Number(req.query.page) || 1, 1);
     const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
     const skip = (page - 1) * limit;
@@ -19,7 +19,7 @@ export const getAllUsers = async (req: Request, res:Response, next: NextFunction
     });
 };
 
-export const getUsersById = async (req: Request, res:Response, next : NextFunction)=> {
+export const getUsersById = async (req: Request, res:Response)=> {
     const { id } = req.params;
     if(!mongoose.isValidObjectId(id)){
         throw new AppError("Invalid user id", 400);

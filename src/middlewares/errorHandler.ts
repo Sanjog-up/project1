@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import AppError from "../utils/appError.utils";
 import fs from "fs";
 import multer from "multer";
@@ -7,7 +7,6 @@ export const errorHandler = (
   error: AppError | Error | any,
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
   let statusCode = error?.statusCode || 500;
   let status = statusCode >= 500 ? "error" : "fail";

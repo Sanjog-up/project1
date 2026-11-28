@@ -24,8 +24,8 @@ export const multerUploader = ({
 
   //! multer storage
   const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, uploadFolder),
-    filename: function (req, file, cb) {
+    destination: (_req, _file, cb) => cb(null, uploadFolder),
+    filename: function (_req, file, cb) {
       const uniqueName =
         Date.now() + "-" +
         crypto.randomUUID() +
@@ -49,7 +49,7 @@ export const multerUploader = ({
   }
 
   // virus.exe => file-image.png
-  const fileFilter: multer.Options["fileFilter"] = (req, file, cb) => {
+  const fileFilter: multer.Options["fileFilter"] = (_req, file, cb) => {
     const extName = allowedExtensions.test(
       path.extname(file.originalname).toLowerCase(),
     );

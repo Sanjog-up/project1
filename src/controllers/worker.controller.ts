@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { Role } from "../types/enum.types";
 import AppError from "../utils/appError.utils";
 import { WorkerProfile } from "../models/worker.model";
 import { sendResponse } from "../utils/sendResponse.utils";
@@ -7,9 +6,6 @@ import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.config";
 
 export const setAvailability = async (req: Request, res: Response) => {
-    if (req.user!.role !== Role.WORKER) {
-      throw new AppError("Only workers can update availablity", 403);
-    }
     const { isAvailable } = req.body;
     if (typeof isAvailable !== "boolean") {
       throw new AppError("isAvailable must be boolean", 400);

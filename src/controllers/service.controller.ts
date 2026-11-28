@@ -10,7 +10,7 @@ const isValidPrice = (price: number) : price is number =>
     typeof price === "number" && price >= 1 && Number.isFinite(price);
 
 //! list all services 
-export const listServices = async (req: Request, res: Response) => {
+export const listServices = async (_req: Request, res: Response) => {
     const services = await Service.find({ isActive: true }).sort({ name: 1 }).lean();
     sendResponse(res, { message: "Services fetched successfully", data: services, statusCode: 200 });
 };

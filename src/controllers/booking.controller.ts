@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import { Booking, BookingStatus } from "../models/booking.model";
 import { sendResponse } from "../utils/sendResponse.utils";
 import AppError from "../utils/appError.utils";
-import { Role } from "../types/enum.types";
 import mongoose from "mongoose";
 import { WorkerProfile } from "../models/worker.model";
 import { Service } from "../models/services.model";
@@ -34,9 +33,6 @@ const ACTIVE_JOB_STATUSES = [
 //! createbooking
 export const createBooking = (async (req: Request, res: Response) => {
   const { serviceType, description, location, scheduledAt } = req.body ?? {};
-  if (req.user!.role !== Role.USER) {
-    throw new AppError("Only users can create bookings", 403);
-  }
   if (typeof serviceType !== "string" || !serviceType.trim()) {
     throw new AppError("Service type is required ", 400);
   }
@@ -141,9 +137,6 @@ export const createBooking = (async (req: Request, res: Response) => {
 
 //! get available bookings for workers
 export const getAvailableBookings = async (req: Request, res: Response) => {
-    if (req.user!.role !== Role.WORKER) {
-      throw new AppError("Only workers can view available bookings", 403);
-    }
     const worker = await WorkerProfile.findOne({ user: req.user!._id });
     if (!worker) {
       throw new AppError("Worker profile not found", 404);
@@ -220,10 +213,6 @@ export const getAvailableBookings = async (req: Request, res: Response) => {
 
 //! accept booking
 export const acceptBooking = async (req: Request, res: Response) => {
-  if (req.user!.role !== Role.WORKER) {
-    throw new AppError("Only workers can accept bookings", 403);
-  }
-
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) {
     throw new AppError("Invalid booking ID", 400);

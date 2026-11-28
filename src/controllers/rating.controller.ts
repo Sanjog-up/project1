@@ -5,7 +5,6 @@ import AppError from "../utils/appError.utils";
 import { Rating, RatedRole } from "../models/rating.model";
 import { Booking, BookingStatus } from "../models/booking.model";
 import { WorkerProfile } from "../models/worker.model";
-import { Role } from "../types/enum.types";
 import User from "../models/user.models";
 
 export const createRating = async (req: Request, res: Response) => {

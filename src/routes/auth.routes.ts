@@ -9,6 +9,7 @@ import {
 import { authenticate } from "../middlewares/auth.middleware";
 import { multerUploader } from "../middlewares/multer.middleware";
 import rateLimit from "express-rate-limit";
+import { Role } from "../types/enum.types";
 
 const router = express.Router();
 
@@ -39,7 +40,7 @@ router.post("/logout", logout);
 //! be worker
 router.post(
   "/be-worker",
-  authenticate(),
+  authenticate([Role.USER]),
   upload.fields([
     { name: "citizenship_front", maxCount: 1 },
     { name: "citizenship_back", maxCount: 1 },

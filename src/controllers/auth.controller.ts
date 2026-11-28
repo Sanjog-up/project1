@@ -130,12 +130,7 @@ export const logout = async (_req: Request, res: Response) => {
 //! sign up as worker
 export const beWorker = async (req: Request, res: Response) => {
   const userId = req.user!._id;
-
-  if (req.user!.role !== Role.USER) {
-    throw new AppError("Only users can be registered as worker", 403);
-  }
-
-  //* checking user has worjer profile
+  //* checking user has worker profile
   const existing = await WorkerProfile.findOne({ user: userId });
   if (existing) {
     throw new AppError("You are already registered as worker", 400);
@@ -191,13 +186,7 @@ export const beWorker = async (req: Request, res: Response) => {
       400,
     );
   }
-
-  if (!bio || bio.length < 25) {
-    throw new AppError(
-      "bio is required and must be at least 25 characters long",
-      400,
-    );
-  }
+  
   const coords = location?.coordinates;
   if (
     !Array.isArray(coords) ||
