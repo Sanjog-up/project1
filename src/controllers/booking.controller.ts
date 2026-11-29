@@ -42,15 +42,6 @@ export const createBooking = async (req: Request, res: Response) => {
       400,
     );
   }
-  if (
-    !Array.isArray(location.coordinates) ||
-    location.coordinates.length !== 2
-  ) {
-    throw new AppError(
-      "Invalid coordinates. Must be an array of two numbers [lng, lat]",
-      400,
-    );
-  }
   const [lng, lat] = location.coordinates;
   if (typeof lng !== "number" || typeof lat !== "number") {
     throw new AppError("Coordinates must be numbers [lng, lat]", 400);
@@ -253,15 +244,6 @@ export const acceptBooking = async (req: Request, res: Response) => {
     },
     { returnDocument: "after" },
   );
-  if (!booking) {
-    await WorkerProfile.find(
-      { _id: worker._id },
-    );
-    throw new AppError(
-      "Booking not found or not in a state to be accepted",
-      404,
-    );
-  }
   sendResponse(res, {
     message: "Booking accepted successfully",
     data: booking,

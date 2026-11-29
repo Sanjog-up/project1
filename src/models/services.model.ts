@@ -7,6 +7,7 @@ const serviceSchema = new Schema(
     description: { type: String, maxlength: 200, trim: true },
     price: { type: Number, required: true, min: [1, "Price must be at least 1"] },
     isActive: { type: Boolean, default: true },
+    requireLicense: {type: Boolean, default: false}
   },
   { timestamps: true },
 );

@@ -213,10 +213,7 @@ export const beWorker = async (req: Request, res: Response) => {
     throw new AppError("both front & back of citizenship is required", 400);
   }
 
-  const licenseRequiredSkills = ["electrician", "plumber", "driver"];
-  const needsLicense = cleanedSkills.some((s) =>
-    licenseRequiredSkills.includes(s),
-  );
+  const needsLicense = validServices.some((s)=> s.requireLicense)
   if (needsLicense && !licenseFile) {
     throw new AppError(
       "License document is required for the selected skill",

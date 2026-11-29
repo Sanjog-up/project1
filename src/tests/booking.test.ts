@@ -59,16 +59,17 @@ describe("PATCH /api/bookings/:id/accept", () => {
         
         expect([r1.status, r2.status].sort()).toEqual([200, 404]);
 
-        const profiles = await WorkerProfile.find({});
-        const total = profiles.reduce((sum, p) => sum + p.scheduledJobsCount, 0);
-        expect(total).toBe(1);
+        const updated = await Booking.findById(booking._id);
+        expect(updated!.status).toBe(BookingStatus.Accepted);
+        const winner = r1.status === 200 ? w1 : w2;
+        expect(String(updated!.worker)).toBe(String(winner.user._id))
     });
 });
 
 const makeBooking = (customerId: any, extra: object = {}) =>
     Booking.create({
         customer: customerId,
-        serviceType: "plumber",
+        serviceType: "plumbing",
         location: { 
             type: "Point", 
             coordinates: [85, 27],
@@ -79,16 +80,12 @@ const makeBooking = (customerId: any, extra: object = {}) =>
     });
 
 describe("PATCH /api/bookings/:id/release", () => {
-    it("lets a worker release a booking they have accepted and lower the counter once", async () => {
+    it("lets a worker release a booking they have accepted", async () => {
         const customer = await makeUser("customer@test.com", Role.USER);
         const w = await makeWorker("w@test.com");
         const booking = await makeBooking(customer._id, { 
             worker: w.user._id, 
             status: BookingStatus.Accepted });
-            await WorkerProfile.updateOne({ 
-                user: w.user._id }, 
-                { $set: { scheduledJobsCount: 2 } });
-
         const release = () => request(app)
             .patch(`/api/bookings/${booking._id}/release`)
             .set("Authorization", `Bearer ${w.token}`);
@@ -101,12 +98,11 @@ describe("PATCH /api/bookings/:id/release", () => {
         expect(updated!.worker).toBeUndefined();
 
         const profile = await WorkerProfile.findOne({ user: w.user._id });
-        expect(profile!.scheduledJobsCount).toBe(1);
     });
 });
 
 describe("PATCH /api/bookings/:id/cancel", () => {
-    it("lets a customer cancel their booking and lower the counter if a worker was assigned", async () => {
+    it("lets a customer cancel their booking", async () => {
         const customer = await makeUser("customer@test.com", Role.USER);
         const w = await makeWorker("w!@gmail.com");
         const booking = await makeBooking(customer._id, { 
@@ -127,8 +123,20 @@ describe("PATCH /api/bookings/:id/cancel", () => {
         expect(updated!.status).toBe(BookingStatus.Cancelled);
         expect(updated!.cancelledBy).toBe("User");
 
-        const profile = await WorkerProfile.findOne({ user: w.user._id });
-        expect(profile!.scheduledJobsCount).toBe(1);
+        it("blocks a worker who already has 3 active jobs", async() => {
+            const customer = await makeUser("customer@test.com", Role.USER);
+            const w= await makeWorker("w@test.com");
+            for(let i = 0; i < 3; i++){
+                await makeBooking(customer._id, {worker: w.user._id, status: BookingStatus.Accepted})
+            }
+            const fourth = await makeBooking(customer._id);
+
+            const res = await request(app)
+            .patch(`/app/bookings/${fourth._id}/accept`)
+            .set("Authorization", `Bearer ${w.token}`);
+
+            expect(res.status).toBe(409);
+        })
     });
 });
 
