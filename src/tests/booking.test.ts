@@ -30,7 +30,6 @@ const makeWorker = async(email: string) => {
     });
     return {user, token: generateJwtToken(user._id)};
 };
-
 describe("PATCH /api/bookings/:id/accept", () => {
     it("lets only 1 worker accept the same booking", async () => {
         const customer = await makeUser("customer@test.com", Role.USER);
@@ -40,10 +39,10 @@ describe("PATCH /api/bookings/:id/accept", () => {
         const booking = await Booking.create({
             customer: customer._id,
             serviceType: "plumbing",
-            location: { 
-                type: "Point", 
+            location: {
+                type: "Point",
                 coordinates: [85, 27],
-                address: "Kathmandu, Nepal"
+                address: "Kathmandu, Nepal",
             },
             expiresAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hour from now
         });
@@ -56,16 +55,29 @@ describe("PATCH /api/bookings/:id/accept", () => {
             accept(w1.token),
             accept(w2.token),
         ]);
-        
         expect([r1.status, r2.status].sort()).toEqual([200, 404]);
 
         const updated = await Booking.findById(booking._id);
         expect(updated!.status).toBe(BookingStatus.Accepted);
         const winner = r1.status === 200 ? w1 : w2;
-        expect(String(updated!.worker)).toBe(String(winner.user._id))
+        expect(String(updated!.worker)).toBe(String(winner.user._id));
+    });  
+
+    it("blocks a worker who already has 3 active jobs", async () => {
+        const customer = await makeUser("customer@test.com", Role.USER);
+        const w = await makeWorker("w@test.com");
+        for (let i = 0; i < 3; i++) {
+            await makeBooking(customer._id, { worker: w.user._id, status: BookingStatus.Accepted });
+        }
+        const fourth = await makeBooking(customer._id);
+
+        const res = await request(app)
+            .patch(`/api/bookings/${fourth._id}/accept`)   // api, not app
+            .set("Authorization", `Bearer ${w.token}`);
+
+        expect(res.status).toBe(409);
     });
 });
-
 const makeBooking = (customerId: any, extra: object = {}) =>
     Booking.create({
         customer: customerId,
@@ -109,9 +121,6 @@ describe("PATCH /api/bookings/:id/cancel", () => {
             worker: w.user._id,
             status: BookingStatus.Accepted 
         });
-        await WorkerProfile.updateOne({ 
-            user: w.user._id }, 
-            { $set: { scheduledJobsCount: 2 } });
 
         const cancel =  await request(app)
             .patch(`/api/bookings/${booking._id}/cancel`)
@@ -123,20 +132,6 @@ describe("PATCH /api/bookings/:id/cancel", () => {
         expect(updated!.status).toBe(BookingStatus.Cancelled);
         expect(updated!.cancelledBy).toBe("User");
 
-        it("blocks a worker who already has 3 active jobs", async() => {
-            const customer = await makeUser("customer@test.com", Role.USER);
-            const w= await makeWorker("w@test.com");
-            for(let i = 0; i < 3; i++){
-                await makeBooking(customer._id, {worker: w.user._id, status: BookingStatus.Accepted})
-            }
-            const fourth = await makeBooking(customer._id);
-
-            const res = await request(app)
-            .patch(`/app/bookings/${fourth._id}/accept`)
-            .set("Authorization", `Bearer ${w.token}`);
-
-            expect(res.status).toBe(409);
-        })
-    });
+    })
 });
 

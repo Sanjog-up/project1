@@ -225,7 +225,7 @@ export const acceptBooking = async (req: Request, res: Response) => {
   if (activeJobsCount >= MAX_ACTIVE_JOBS_PER_WORKER) {
     throw new AppError(
       `You can only have a maximum of ${MAX_ACTIVE_JOBS_PER_WORKER} active jobs at a time`,
-      429,
+      409,
     );
   }
 
@@ -244,6 +244,9 @@ export const acceptBooking = async (req: Request, res: Response) => {
     },
     { returnDocument: "after" },
   );
+  if(!booking){
+    throw new AppError("Booking not found or not in a state to be accepted", 404)
+  }
   sendResponse(res, {
     message: "Booking accepted successfully",
     data: booking,

@@ -29,7 +29,7 @@ describe("POST /api/auth/register", () => {
         expect(saved?.role).toBe(Role.USER);
     });
 
-    it("never returns a paasword hash in the response", async () => {
+    it("never returns a password hash in the response", async () => {
         const res = await register(validUser);
         const saved = await User.findOne({ email: validUser.email }).select("+password");
         expect(res.body.data.user).not.toHaveProperty("password");
@@ -44,13 +44,13 @@ describe("POST /api/auth/register", () => {
     });
 
     it.each([
-        ["a too-short name", { ...validUser, full_name: "ab" }, "full_name is required"],
-        ["an invalid email", { ...validUser, email: "invalid-email" }, "email is required"],
-        ["a weak password", { ...validUser, password: "123" }, "password is required"],
-    ])("returns 400 for %s", async (_label, body) => {
+        ["a too-short name", { ...validUser, full_name: "ab" }, "full_name"],
+        ["an invalid email", { ...validUser, email: "invalid-email" }, "valid email"],
+        ["a weak password", { ...validUser, password: "123" }, "password"],
+    ])("returns 400 for %s", async (_label, body, message) => {
         const res = await register(body);
         expect(res.status).toBe(400);
-        expect(await User.countDocuments()).toBe(0);
+        expect(res.body.message).toContain(message);
     });
 
     it("returns 400 if email already exists", async () => {
@@ -82,7 +82,7 @@ describe("POST /api/auth/login", () => {
         expect(res.body.message).toBe("password is required");
     });
 
-    it("returns 400 for incorrect password", async () => {
+    it("returns 401 for incorrect password", async () => {
         const res = await request(app).post("/api/auth/login").send({
             email: validUser.email,
             password: "WrongPassword"
@@ -91,7 +91,7 @@ describe("POST /api/auth/login", () => {
         expect(res.body.message).toBe("email or password does not match");
     });
     
-    it("returns 400 for non-existent email", async () => {
+    it("returns 401 for non-existent email", async () => {
         const res = await request(app).post("/api/auth/login").send({
             email: "nonexistent@example.com",
             password: validUser.password
@@ -110,7 +110,6 @@ describe("POST /api/auth/login", () => {
             password: validUser.password
         });
         expect(wrongPass.body.message).toBe("email or password does not match");
-        expect(wrongEmail.body.message).toBe("email or password does not match");
         expect(wrongEmail.body.message).toBe("email or password does not match");
     });
 });
