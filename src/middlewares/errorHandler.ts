@@ -23,7 +23,7 @@ export const errorHandler = (
     status = "fail";
     message =
       error.code === "LIMIT_FILE_SIZE"
-        ? "File size is too large. Maximum limit is 5MB."
+        ? "File size is too large. Please upload a smaller file"
         : error.message;
   }
   //! remove leftover uploads if request failed
@@ -62,10 +62,6 @@ export const errorHandler = (
     status = "fail";
     message = `Invalid ${error.path}: ${error.value}.`;
   }
-
-  error.code === "LIMIT_FILE_SIZE"
-    ? "File size is too large. Maximum limit is 5MB."
-    : error.message;
 
   if (statusCode >= 500 && process.env.NODE_ENV === "production") {
     message = "Internal Server Error. Please try again later.";

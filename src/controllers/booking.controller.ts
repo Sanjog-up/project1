@@ -244,8 +244,11 @@ export const acceptBooking = async (req: Request, res: Response) => {
     },
     { returnDocument: "after" },
   );
-  if(!booking){
-    throw new AppError("Booking not found or not in a state to be accepted", 404)
+  if (!booking) {
+    throw new AppError(
+      "Booking not found or not in a state to be accepted",
+      404,
+    );
   }
   sendResponse(res, {
     message: "Booking accepted successfully",
@@ -262,7 +265,8 @@ const parseId = (id: unknown) => {
   return id;
 };
 
-const workerStep = (from: BookingStatus, to: BookingStatus, message: string) =>
+const workerStep =
+  (from: BookingStatus, to: BookingStatus, message: string) =>
   async (req: Request, res: Response) => {
     const id = parseId(req.params.id);
     const booking = await Booking.findOneAndUpdate(

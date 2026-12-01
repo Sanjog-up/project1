@@ -23,7 +23,7 @@ const generalLimiter = rateLimit({
   message: {
     status: "fail",
     success: false,
-    message: "toomany attempts, plkease try again",
+    message: "too many attempts, please try again later",
   },
 });
 
