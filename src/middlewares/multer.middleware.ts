@@ -27,7 +27,8 @@ export const multerUploader = ({
     destination: (_req, _file, cb) => cb(null, uploadFolder),
     filename: function (_req, file, cb) {
       const uniqueName =
-        Date.now() + "-" +
+        Date.now() +
+        "-" +
         crypto.randomUUID() +
         path.extname(file.originalname);
       cb(null, uniqueName);
@@ -72,7 +73,7 @@ export const multerUploader = ({
     fileFilter: fileFilter,
     limits: {
       fileSize: fileSize,
-      files: 4
+      files: 4,
     },
   });
   return upload;

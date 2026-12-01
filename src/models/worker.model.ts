@@ -5,7 +5,7 @@ import User from "./user.models";
 const documentScheme = new mongoose.Schema(
   {
     public_id: { type: String, required: true },
-    format: { type: String}
+    format: { type: String },
   },
   {
     _id: false,
@@ -57,20 +57,20 @@ const workerSchema = new mongoose.Schema(
     citizenshipFront: {
       type: documentScheme,
       required: [true, "citizenship front are required"],
-      select: false
+      select: false,
     },
     citizenshipBack: {
       type: documentScheme,
       required: [true, "citizenship back are required"],
-      select: false
+      select: false,
     },
     license: {
       type: documentScheme,
-      select: false
+      select: false,
     },
     nid: {
       type: documentScheme,
-      select: false
+      select: false,
     },
     location: {
       type: { type: String, enum: ["Point"], default: "Point" },

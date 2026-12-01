@@ -1,5 +1,10 @@
 import express from "express";
-import { listServices, createService, updateService, getServiceById } from "../controllers/service.controller";
+import {
+  listServices,
+  createService,
+  updateService,
+  getServiceById,
+} from "../controllers/service.controller";
 import { authenticate } from "../middlewares/auth.middleware";
 import { Only_Admins } from "../types/enum.types";
 
@@ -12,7 +17,7 @@ router.get("/", listServices);
 router.post("/", authenticate(Only_Admins), createService);
 
 //! update a service (admin only)
-router.put("/:id", authenticate(Only_Admins), updateService); 
+router.put("/:id", authenticate(Only_Admins), updateService);
 
 //! get service by id
 router.get("/:id", getServiceById);

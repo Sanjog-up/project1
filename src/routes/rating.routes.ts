@@ -1,7 +1,10 @@
-import express from "express"
-import { authenticate } from "../middlewares/auth.middleware"
-import { Role } from "../types/enum.types"
-import { createRating, getRatingsForUser } from "../controllers/rating.controller"
+import express from "express";
+import { authenticate } from "../middlewares/auth.middleware";
+import { Role } from "../types/enum.types";
+import {
+  createRating,
+  getRatingsForUser,
+} from "../controllers/rating.controller";
 
 const router = express.Router();
 

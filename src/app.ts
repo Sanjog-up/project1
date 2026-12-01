@@ -31,7 +31,7 @@ if (ENV_CONFIG.node_env === "production") app.set("trust proxy", 1); // trust fi
 
 app.use(
   cors({
-    origin: ENV_CONFIG.allow_origin.split(",").map((origin) => origin.trim())
+    origin: ENV_CONFIG.allow_origin.split(",").map((origin) => origin.trim()),
   }),
 );
 app.use(helmet());

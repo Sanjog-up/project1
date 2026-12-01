@@ -6,22 +6,22 @@ import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.config";
 
 export const setAvailability = async (req: Request, res: Response) => {
-    const { isAvailable } = req.body;
-    if (typeof isAvailable !== "boolean") {
-      throw new AppError("isAvailable must be boolean", 400);
-    }
-    const worker = await WorkerProfile.findOneAndUpdate(
-      { user: req.user!._id },
-      { $set: { isAvailable } },
-      { returnDocument: "after" },
-    );
-    if (!worker) throw new AppError("Worker profile not found", 404);
-    sendResponse(res, {
-      message: "Availability updated",
-      data: worker,
-      statusCode: 200,
-    });
-  };
+  const { isAvailable } = req.body;
+  if (typeof isAvailable !== "boolean") {
+    throw new AppError("isAvailable must be boolean", 400);
+  }
+  const worker = await WorkerProfile.findOneAndUpdate(
+    { user: req.user!._id },
+    { $set: { isAvailable } },
+    { returnDocument: "after" },
+  );
+  if (!worker) throw new AppError("Worker profile not found", 404);
+  sendResponse(res, {
+    message: "Availability updated",
+    data: worker,
+    statusCode: 200,
+  });
+};
 
 export const verifyWorker = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -42,53 +42,52 @@ export const verifyWorker = async (req: Request, res: Response) => {
 };
 
 export const getWorkerDocuments = async (req: Request, res: Response) => {
-    const { id } = req.params;
-    if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
-      throw new AppError("Invalid worker id", 400);
-    }
-    const worker = await WorkerProfile.findById(id)
-      .select("+citizenshipFront +citizenshipBack +license +nid")
-      .lean();
-    if (!worker) throw new AppError("Worker profile not found", 404);
+  const { id } = req.params;
+  if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
+    throw new AppError("Invalid worker id", 400);
+  }
+  const worker = await WorkerProfile.findById(id)
+    .select("+citizenshipFront +citizenshipBack +license +nid")
+    .lean();
+  if (!worker) throw new AppError("Worker profile not found", 404);
 
-    const expires_at = Math.floor(Date.now() / 1000) + 30 * 60;
+  const expires_at = Math.floor(Date.now() / 1000) + 30 * 60;
 
-    const makeLink = (
-      doc?: { public_id: string; format?: string | null } | null,
-    ) =>
-      doc
-        ? cloudinary.utils.private_download_url(
-            doc.public_id,
-            doc.format ?? "jpg",
-            {
-              type: "authenticated",
-              resource_type: "image",
-              expires_at,
-            },
-          )
-        : null;
+  const makeLink = (
+    doc?: { public_id: string; format?: string | null } | null,
+  ) =>
+    doc
+      ? cloudinary.utils.private_download_url(
+          doc.public_id,
+          doc.format ?? "jpg",
+          {
+            type: "authenticated",
+            resource_type: "image",
+            expires_at,
+          },
+        )
+      : null;
 
-    sendResponse(res, {
-      message: "Document links (valid for 30 mins)",
-      data: {
-        citizenshipFront: makeLink(worker.citizenshipFront),
-        citizenshipBack: makeLink(worker.citizenshipBack),
-        license: makeLink(worker.license),
-        nid: makeLink(worker.nid),
-      },
-      statusCode: 200,
-    });
-  };
+  sendResponse(res, {
+    message: "Document links (valid for 30 mins)",
+    data: {
+      citizenshipFront: makeLink(worker.citizenshipFront),
+      citizenshipBack: makeLink(worker.citizenshipBack),
+      license: makeLink(worker.license),
+      nid: makeLink(worker.nid),
+    },
+    statusCode: 200,
+  });
+};
 
-export const listPendingWorkers = 
-  async (_req: Request, res: Response) => {
-    const workers = await WorkerProfile.find({ isVerified: false })
-      .select("skills bio experience createdAt")
-      .populate("user", "full_name email")
-      .lean();
-    sendResponse(res, {
-      message: "Pending workers",
-      data: workers,
-      statusCode: 200,
-    });
-  };
+export const listPendingWorkers = async (_req: Request, res: Response) => {
+  const workers = await WorkerProfile.find({ isVerified: false })
+    .select("skills bio experience createdAt")
+    .populate("user", "full_name email")
+    .lean();
+  sendResponse(res, {
+    message: "Pending workers",
+    data: workers,
+    statusCode: 200,
+  });
+};

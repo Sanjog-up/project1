@@ -1,7 +1,12 @@
 import express from "express";
 import { authenticate } from "../middlewares/auth.middleware";
 import { Only_Admins, Role } from "../types/enum.types";
-import { getWorkerDocuments, listPendingWorkers, setAvailability, verifyWorker } from "../controllers/worker.controller";
+import {
+  getWorkerDocuments,
+  listPendingWorkers,
+  setAvailability,
+  verifyWorker,
+} from "../controllers/worker.controller";
 
 const router = express.Router();
 router.patch("/availability", authenticate([Role.WORKER]), setAvailability);

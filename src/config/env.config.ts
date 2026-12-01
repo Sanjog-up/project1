@@ -12,7 +12,9 @@ const required = [
 
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
-  throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
+  throw new Error(
+    `Missing required environment variables: ${missing.join(", ")}`,
+  );
 }
 
 const ENV_CONFIG = {
@@ -24,7 +26,8 @@ const ENV_CONFIG = {
   cloudinary_cloud_name: process.env.CLOUDINARY_CLOUD_NAME as string,
   cloudinary_api_key: process.env.CLOUDINARY_API_KEY as string,
   cloudinary_api_secret: process.env.CLOUDINARY_API_SECRET as string,
-  cloudinary_folder: process.env.CLOUDINARY_ROOT_FOLDER || "service-marketplace",
+  cloudinary_folder:
+    process.env.CLOUDINARY_ROOT_FOLDER || "service-marketplace",
   allow_origin: process.env.ALLOW_ORIGIN as string,
 };
 

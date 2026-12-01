@@ -81,20 +81,20 @@ export const createRating = async (req: Request, res: Response) => {
 };
 
 export const getRatingsForUser = async (req: Request, res: Response) => {
-    const { userId } = req.params;
-    if (!mongoose.isValidObjectId(userId)) {
-      throw new AppError("invalid userId", 400);
-    }
+  const { userId } = req.params;
+  if (!mongoose.isValidObjectId(userId)) {
+    throw new AppError("invalid userId", 400);
+  }
 
-    const ratings = await Rating.find({ to: userId })
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .populate("from", "full_name")
-      .lean();
+  const ratings = await Rating.find({ to: userId })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .populate("from", "full_name")
+    .lean();
 
-    sendResponse(res, {
-      message: "Ratings fetched",
-      data: ratings,
-      statusCode: 200,
-    });
-  };
+  sendResponse(res, {
+    message: "Ratings fetched",
+    data: ratings,
+    statusCode: 200,
+  });
+};

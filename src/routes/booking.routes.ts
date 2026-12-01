@@ -1,5 +1,17 @@
 import express from "express";
-import { createBooking, acceptBooking, getAllBookings, getAvailableBookings, getBookingById, markEnRoute, startWork, cancelBooking, completeBooking,  releaseBooking, markPaid } from "../controllers/booking.controller";
+import {
+  createBooking,
+  acceptBooking,
+  getAllBookings,
+  getAvailableBookings,
+  getBookingById,
+  markEnRoute,
+  startWork,
+  cancelBooking,
+  completeBooking,
+  releaseBooking,
+  markPaid,
+} from "../controllers/booking.controller";
 import { authenticate } from "../middlewares/auth.middleware";
 import { Role } from "../types/enum.types";
 
@@ -12,7 +24,7 @@ router.post("/", authenticate([Role.USER]), createBooking);
 router.patch("/:id/accept", authenticate([Role.WORKER]), acceptBooking);
 
 //! get all bookings for client and worker
-router.get("/", authenticate([Role.USER, Role.WORKER]), getAllBookings); 
+router.get("/", authenticate([Role.USER, Role.WORKER]), getAllBookings);
 
 //! get available bookings for workers
 router.get("/available", authenticate([Role.WORKER]), getAvailableBookings);

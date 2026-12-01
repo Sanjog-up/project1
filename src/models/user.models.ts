@@ -1,6 +1,5 @@
-import { Role } from './../types/enum.types';
+import { Role } from "./../types/enum.types";
 import mongoose from "mongoose";
-
 
 const userSchema = new mongoose.Schema(
   {
@@ -23,7 +22,7 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      select:false,
+      select: false,
       minLength: [10, "phone must be 10 digits"],
     },
     //! role
@@ -36,36 +35,37 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
-      max: 5
+      max: 5,
     },
     ratingCount: {
       type: Number,
       default: 0,
-      min: 0
-    },  
-  //! profile image:{path: ``,public_id:``}
-  profile_image:{
-    type: {
-      path:{
-        type: String,
-        required: true,
+      min: 0,
+    },
+    //! profile image:{path: ``,public_id:``}
+    profile_image: {
+      type: {
+        path: {
+          type: String,
+          required: true,
+        },
+        public_id: {
+          type: String,
+          required: true,
+        },
       },
-      public_id: {
-        type: String,
-        required: true,
-      },
-    }
-  } ,
+    },
   },
-  { timestamps: true ,
-    toJSON: { 
+  {
+    timestamps: true,
+    toJSON: {
       transform: (_doc, ret: any) => {
         const { password, ...safeRet } = ret;
         return safeRet;
       },
     },
   },
-)
+);
 
 const User = mongoose.model("User", userSchema);
 export default User;

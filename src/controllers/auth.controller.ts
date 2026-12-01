@@ -103,9 +103,9 @@ export const login = async (req: Request, res: Response) => {
     throw new AppError("email or password does not match", 401);
   }
 
-  const isPasswordMathed = await comparePassword(password, user.password);
+  const isPasswordMatched = await comparePassword(password, user.password);
 
-  if (!isPasswordMathed) {
+  if (!isPasswordMatched) {
     throw new AppError("email or password does not match", 401);
   }
 
@@ -186,7 +186,7 @@ export const beWorker = async (req: Request, res: Response) => {
       400,
     );
   }
-  
+
   const coords = location?.coordinates;
   if (
     !Array.isArray(coords) ||
@@ -213,7 +213,7 @@ export const beWorker = async (req: Request, res: Response) => {
     throw new AppError("both front & back of citizenship is required", 400);
   }
 
-  const needsLicense = validServices.some((s)=> s.requireLicense)
+  const needsLicense = validServices.some((s) => s.requireLicense);
   if (needsLicense && !licenseFile) {
     throw new AppError(
       "License document is required for the selected skill",
@@ -283,7 +283,7 @@ export const beWorker = async (req: Request, res: Response) => {
       message: "Successfully registered as worker",
       data: {
         workerId: workerProfile._id,
-        isVerified: workerProfile.isVerified
+        isVerified: workerProfile.isVerified,
       },
       statusCode: 201,
     });
@@ -299,14 +299,16 @@ export const beWorker = async (req: Request, res: Response) => {
   }
 };
 
-
-export const me = (async (req: Request, res: Response) => {
+export const me = async (req: Request, res: Response) => {
   const user = await User.findById(req.user!._id);
-  if(!user) throw new AppError("User doesnt exist", 401);
-  const workerProfile = user.role === Role.WORKER ? await WorkerProfile.findOne({ user: user._id }).lean() : null;
+  if (!user) throw new AppError("User doesnt exist", 401);
+  const workerProfile =
+    user.role === Role.WORKER
+      ? await WorkerProfile.findOne({ user: user._id }).lean()
+      : null;
   sendResponse(res, {
     message: "Current user profile",
     data: { user, workerProfile },
     statusCode: 200,
   });
-});
+};

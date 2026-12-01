@@ -50,6 +50,6 @@ router.post(
   beWorker,
 );
 //! Get current user profile
-router.get("/me", authenticate(), me); 
+router.get("/me", authenticate(), me);
 
 export default router;

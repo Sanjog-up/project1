@@ -17,7 +17,7 @@ export interface IRating extends Document {
   updatedAt: Date;
 }
 
-export type RatingDocument = HydratedDocument<IRating>
+export type RatingDocument = HydratedDocument<IRating>;
 
 const ratingSchema = new Schema<IRating>(
   {
@@ -48,8 +48,8 @@ const ratingSchema = new Schema<IRating>(
       max: [5, "Score cant exceed 5"],
       validate: {
         validator: Number.isInteger,
-        message: "Score must be a whole number"
-      }
+        message: "Score must be a whole number",
+      },
     },
     comment: {
       type: String,
@@ -61,14 +61,13 @@ const ratingSchema = new Schema<IRating>(
 );
 
 // stop selfrating
-ratingSchema.pre("validate", function(){
-  if(this.from && this.to && this.from.equals(this.to)){
+ratingSchema.pre("validate", function () {
+  if (this.from && this.to && this.from.equals(this.to)) {
     throw new AppError("You cant rate yourself", 400);
   }
 });
-      
 
-ratingSchema.index({booking: 1, from: 1}, {unique: true});
-ratingSchema.index({ to: 1, ratedRole: 1});
+ratingSchema.index({ booking: 1, from: 1 }, { unique: true });
+ratingSchema.index({ to: 1, ratedRole: 1 });
 
 export const Rating = model<IRating>("Rating", ratingSchema);

@@ -7,7 +7,7 @@ export const errorHandler = (
   error: AppError | Error | any,
   req: Request,
   res: Response,
-  _next: NextFunction
+  _next: NextFunction,
 ) => {
   let statusCode = error?.statusCode || 500;
   let status = statusCode >= 500 ? "error" : "fail";
@@ -32,8 +32,10 @@ export const errorHandler = (
     : Array.isArray(req.files)
       ? req.files
       : Object.values(req.files).flat();
-      
-  const leftoverFiles = [req.file, ...uploaded].filter(Boolean) as Express.Multer.File[];
+
+  const leftoverFiles = [req.file, ...uploaded].filter(
+    Boolean,
+  ) as Express.Multer.File[];
   for (const file of leftoverFiles) {
     if (file.path && fs.existsSync(file.path)) {
       fs.unlinkSync(file.path);
