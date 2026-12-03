@@ -6,7 +6,11 @@ import {
   sendFileToCloudinary,
 } from "../utils/cloudinary.utils";
 import { sendResponse } from "../utils/sendResponse.utils";
-import { comparePassword, hashPassword } from "../utils/bcrypt.utils";
+import {
+  comparePassword,
+  hashPassword,
+  DUMMY_HASH,
+} from "../utils/bcrypt.utils";
 import { generateJwtToken } from "../utils/jwt.utils";
 import { WorkerProfile } from "../models/worker.model";
 import { Role } from "../types/enum.types";
@@ -65,9 +69,11 @@ export const Register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body ?? {};
 
-  const user = await User.findOne({ email: email.toLowerCase() }).select(
-    "+password",
-  );
+  const user = await User.findOne({ email }).select("+password");
+  const matched = await comparePassword(password, user?.password ?? DUMMY_HASH);
+  if(!user || !matched) {
+    throw new AppError("email or password does not match", 401);
+  }
   if (!user) {
     throw new AppError("email or password does not match", 401);
   }

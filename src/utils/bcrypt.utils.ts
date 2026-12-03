@@ -1,25 +1,13 @@
 import bcrypt from "bcryptjs";
 
-//! hash password
+const SALT_ROUNDS = process.env.NODE_ENV === "test" ? 1 : 10;
 
-export const hashPassword = async (password: string) => {
-  try {
-    const salt = await bcrypt.genSalt(10);
-    return await bcrypt.hash(password, salt);
-    // const hash  = await bcrypt.hash(password, salt);
-    // return hash; i = o
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-};
+//! hash password
+export const hashPassword = (password: string) => bcrypt.hash(password, SALT_ROUNDS);
 
 //! compare password
-export const comparePassword = async (password: string, hash: string) => {
-  try {
-    return await bcrypt.compare(password, hash);
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-};
+export const comparePassword = (password: string, hashedPassword: string) =>
+  bcrypt.compare(password, hashedPassword);
+
+//! dummy hash
+export const DUMMY_HASH = bcrypt.hashSync("dummyPassword", SALT_ROUNDS);
