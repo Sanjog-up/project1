@@ -14,37 +14,13 @@ import { Service } from "../models/services.model";
 import { parseJsonField } from "../utils/parseJsonField.utils";
 
 const folder = "/profile_image";
+
 export const Register = async (req: Request, res: Response) => {
   const { full_name, email, password, phone } = req.body ?? {};
   const image = req.file;
-  if (
-    !full_name ||
-    typeof full_name !== "string" ||
-    full_name.trim().length < 3
-  ) {
-    throw new AppError(
-      "full_name is required and must be at least 3 characters long",
-      400,
-    );
-  }
-  if (!email || typeof email !== "string") {
-    throw new AppError("email is required", 400);
-  }
-  if (!password || typeof password !== "string" || password.length < 6) {
-    throw new AppError(
-      "password is required and must be at least 6 characters long",
-      400,
-    );
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    throw new AppError("please provide a valid email address", 400);
-  }
-  const loweredEmail = email.toLowerCase();
 
   const existingUser = await User.findOne({
-    email: loweredEmail.toLowerCase(),
+    email: email.toLowerCase(),
   });
   if (existingUser) {
     throw new AppError("Email already registered", 400);
@@ -54,7 +30,7 @@ export const Register = async (req: Request, res: Response) => {
 
   const user = new User({
     full_name,
-    email: loweredEmail,
+    email: email.toLowerCase(),
     password: hashedPassword,
     phone,
     role: Role.USER,
@@ -88,13 +64,6 @@ export const Register = async (req: Request, res: Response) => {
 //! login
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body ?? {};
-
-  if (typeof email !== "string" || !email) {
-    throw new AppError("email is required", 400);
-  }
-  if (!password || typeof password !== "string") {
-    throw new AppError("password is required", 400);
-  }
 
   const user = await User.findOne({ email: email.toLowerCase() }).select(
     "+password",

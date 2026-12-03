@@ -10,6 +10,8 @@ import { authenticate } from "../middlewares/auth.middleware";
 import { multerUploader } from "../middlewares/multer.middleware";
 import rateLimit from "express-rate-limit";
 import { Role } from "../types/enum.types";
+import { validate } from "../validators/validate.middleware";
+import { registerSchema, loginSchema } from "../validators/auth.validator";
 
 const router = express.Router();
 
@@ -29,10 +31,10 @@ const authLimiter = rateLimit({
 });
 
 //! Register
-router.post("/register", authLimiter, upload.single("image"), Register);
+router.post("/register", authLimiter, upload.single("image"),validate(registerSchema), Register);
 
 //! Login
-router.post("/login", authLimiter, login);
+router.post("/login", authLimiter, validate(loginSchema), login);
 
 //! Logout
 router.post("/logout", logout);

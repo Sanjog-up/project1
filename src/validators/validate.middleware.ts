@@ -3,12 +3,12 @@ import { z } from "zod";
 import AppError from "../utils/appError.utils";
 
 export const validate =
-  (schema: z.ZodType) => 
-    (_res: Response, req: Request, next: NextFunction) => {
+  (schema: z.ZodType) => (req: Request, _res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
       throw new AppError(
-        result.error.issues.map((i) => i.message).join(", "),400,
+        result.error.issues.map((i) => i.message).join(", "),
+        400,
       );
     }
     req.body = result.data;
