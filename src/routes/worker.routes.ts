@@ -7,14 +7,19 @@ import {
   setAvailability,
   verifyWorker,
 } from "../controllers/worker.controller";
+import { validate } from "../validators/validate.middleware";
+import { availablitySchema } from "../validators/worker.validator";
+import { idParam } from "../validators/common.validate";
+
 
 const router = express.Router();
-router.patch("/availability", authenticate([Role.WORKER]), setAvailability);
+
+router.patch("/availability", authenticate([Role.WORKER]), validate(availablitySchema), setAvailability);
 
 router.get("/pending", authenticate(Only_Admins), listPendingWorkers);
 
-router.get("/:id/documents", authenticate(Only_Admins), getWorkerDocuments);
+router.get("/:id/documents", authenticate(Only_Admins), validate(idParam), getWorkerDocuments);
 
-router.patch("/:id/verify", authenticate(Only_Admins), verifyWorker);
+router.patch("/:id/verify", authenticate(Only_Admins), validate(idParam), verifyWorker);
 
 export default router;

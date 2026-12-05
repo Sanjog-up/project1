@@ -14,11 +14,13 @@ import {
 } from "../controllers/booking.controller";
 import { authenticate } from "../middlewares/auth.middleware";
 import { Role } from "../types/enum.types";
+import { createBookingSchema } from "../validators/booking.validator";
+import { validate } from "../validators/validate.middleware";
 
 const router = express.Router();
 
 //! create booking (user)
-router.post("/", authenticate([Role.USER]), createBooking);
+router.post("/", authenticate([Role.USER]), validate(createBookingSchema), createBooking);
 
 //! accept booking
 router.patch("/:id/accept", authenticate([Role.WORKER]), acceptBooking);
