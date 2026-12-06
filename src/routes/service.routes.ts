@@ -9,6 +9,7 @@ import { authenticate } from "../middlewares/auth.middleware";
 import { Only_Admins } from "../types/enum.types";
 import { createServiceSchema,  updateServiceSchema,  } from "../validators/service.validator";
 import { validate } from "../validators/validate.middleware";
+import { idParam } from "../validators/common.validate";
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ router.get("/", listServices);
 router.post("/", authenticate(Only_Admins), validate(createServiceSchema), createService);
 
 //! update a service (admin only)
-router.put("/:id", authenticate(Only_Admins), validate(updateServiceSchema), updateService);
+router.put("/:id", authenticate(Only_Admins), validate(idParam), validate(updateServiceSchema), updateService);
 
 //! get service by id
 router.get("/:id", getServiceById);

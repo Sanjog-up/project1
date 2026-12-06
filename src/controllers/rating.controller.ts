@@ -11,19 +11,6 @@ export const createRating = async (req: Request, res: Response) => {
   const { bookingId, score, comment } = req.body ?? {};
   const me = req.user!._id;
 
-  if (typeof bookingId !== "string" || !mongoose.isValidObjectId(bookingId)) {
-    throw new AppError("Invalid booking id", 400);
-  }
-  if (!Number.isInteger(score) || score < 1 || score > 5) {
-    throw new AppError("score must be an integer between 1 and 5", 400);
-  }
-  if (
-    comment !== undefined &&
-    (typeof comment !== "string" || comment.trim().length > 300)
-  ) {
-    throw new AppError("comment must be a string max 300 chars", 400);
-  }
-
   const booking = await Booking.findById(bookingId);
   if (!booking) throw new AppError("Booking not found", 404);
   if (booking.status !== BookingStatus.Completed) {
@@ -82,9 +69,6 @@ export const createRating = async (req: Request, res: Response) => {
 
 export const getRatingsForUser = async (req: Request, res: Response) => {
   const { userId } = req.params;
-  if (!mongoose.isValidObjectId(userId)) {
-    throw new AppError("invalid userId", 400);
-  }
 
   const ratings = await Rating.find({ to: userId })
     .sort({ createdAt: -1 })

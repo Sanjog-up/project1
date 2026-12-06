@@ -17,7 +17,6 @@ const POOL_LIMIT = 20;
 const booking_exp_time = 15;
 const MAX_ACTIVE_BOOKINGS_PER_CUSTOMER = 5;
 const MAX_ACTIVE_JOBS_PER_WORKER = 3;
-const MAX_SCHEDULE_DAYS_AHEAD = 30;
 const ACTIVE_BOOKING_STATUSES = [
   BookingStatus.Requested,
   BookingStatus.Accepted,
@@ -33,58 +32,9 @@ const ACTIVE_JOB_STATUSES = [
 //! createbooking
 export const createBooking = async (req: Request, res: Response) => {
   const { serviceType, description, location, scheduledAt } = req.body ?? {};
-  if (typeof serviceType !== "string" || !serviceType.trim()) {
-    throw new AppError("Service type is required ", 400);
-  }
-  if (typeof location?.address !== "string" || !location.address.trim()) {
-    throw new AppError(
-      "Missing location.address or address must be a non-empty string",
-      400,
-    );
-  }
   const [lng, lat] = location.coordinates;
-  if (typeof lng !== "number" || typeof lat !== "number") {
-    throw new AppError("Coordinates must be numbers [lng, lat]", 400);
-  }
+  const scheduledDate : Date | undefined = scheduledAt;
 
-  if (
-    lng < -180 ||
-    lng > 180 ||
-    lat < -90 ||
-    lat > 90 ||
-    !Number.isFinite(lng) ||
-    !Number.isFinite(lat)
-  ) {
-    throw new AppError(
-      "Longitude must be between -180 and 180, latitude must be between -90 and 90.",
-      400,
-    );
-  }
-
-  if (
-    description !== undefined &&
-    (typeof description !== "string" || description.trim().length > 300)
-  ) {
-    throw new AppError(
-      "Description must be a string with a maximum length of 300 characters",
-      400,
-    );
-  }
-
-  let scheduledDate: Date | undefined;
-  if (scheduledAt) {
-    scheduledDate = new Date(scheduledAt);
-    if (isNaN(scheduledDate.getTime()) || scheduledDate <= new Date()) {
-      throw new AppError("Invalid scheduledAt date", 400);
-    }
-    const latest = Date.now() + MAX_SCHEDULE_DAYS_AHEAD * 24 * 60 * 60 * 1000;
-    if (scheduledDate.getTime() > latest) {
-      throw new AppError(
-        `scheduledAt date cannot be more than ${MAX_SCHEDULE_DAYS_AHEAD} days in the future`,
-        400,
-      );
-    }
-  }
   const activeBookingsCount = await Booking.countDocuments({
     customer: req.user!._id,
     status: { $in: ACTIVE_BOOKING_STATUSES },

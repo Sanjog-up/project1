@@ -2,14 +2,11 @@ import { Request, Response } from "express";
 import AppError from "../utils/appError.utils";
 import { WorkerProfile } from "../models/worker.model";
 import { sendResponse } from "../utils/sendResponse.utils";
-import mongoose from "mongoose";
 import cloudinary from "../config/cloudinary.config";
 
 export const setAvailability = async (req: Request, res: Response) => {
   const { isAvailable } = req.body;
-  if (typeof isAvailable !== "boolean") {
-    throw new AppError("isAvailable must be boolean", 400);
-  }
+
   const worker = await WorkerProfile.findOneAndUpdate(
     { user: req.user!._id },
     { $set: { isAvailable } },
@@ -25,9 +22,6 @@ export const setAvailability = async (req: Request, res: Response) => {
 
 export const verifyWorker = async (req: Request, res: Response) => {
   const { id } = req.params;
-  if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
-    throw new AppError("Invalid worker id", 400);
-  }
   const worker = await WorkerProfile.findByIdAndUpdate(
     id,
     { $set: { isVerified: true } },
@@ -43,9 +37,7 @@ export const verifyWorker = async (req: Request, res: Response) => {
 
 export const getWorkerDocuments = async (req: Request, res: Response) => {
   const { id } = req.params;
-  if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
-    throw new AppError("Invalid worker id", 400);
-  }
+
   const worker = await WorkerProfile.findById(id)
     .select("+citizenshipFront +citizenshipBack +license +nid")
     .lean();
