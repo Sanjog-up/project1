@@ -5,7 +5,7 @@ import {
   createRating,
   getRatingsForUser,
 } from "../controllers/rating.controller";
-import { validate } from "../validators/validate.middleware";
+import { validate, validateParams } from "../validators/validate.middleware";
 import { createRatingSchema } from "../validators/rating.validator";
 import { userIdParam } from "../validators/common.validate";
 
@@ -13,6 +13,6 @@ const router = express.Router();
 
 router.post("/", authenticate([Role.USER, Role.WORKER]), validate(createRatingSchema), createRating);
 
-router.get("/user/:userId", authenticate(), validate(userIdParam), getRatingsForUser);
+router.get("/user/:userId", authenticate(), validateParams(userIdParam), getRatingsForUser);
 
 export default router;

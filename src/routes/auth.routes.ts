@@ -12,6 +12,7 @@ import rateLimit from "express-rate-limit";
 import { Role } from "../types/enum.types";
 import { validate } from "../validators/validate.middleware";
 import { registerSchema, loginSchema } from "../validators/auth.validator";
+import { beWorkerSchema } from "../validators/worker.validator";
 
 const router = express.Router();
 
@@ -49,6 +50,7 @@ router.post(
     { name: "license", maxCount: 1 },
     { name: "nid", maxCount: 1 },
   ]),
+  validate(beWorkerSchema),
   beWorker,
 );
 //! Get current user profile

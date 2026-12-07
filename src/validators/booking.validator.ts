@@ -23,16 +23,16 @@ export const createBookingSchema = z.object({
         [
           z
             .number()
-            .min(-180, "latitude must be between -180 and 180")
-            .max(180, "latitude must be between -180 and 180"),
+            .min(-180, "longitude must be between -180 and 180")
+            .max(180, "longitude must be between -180 and 180"),
           z
             .number()
-            .min(-90, "longitude must be between -90 and 90")
-            .max(90, "longitude must be between -90 and 90"),
+            .min(-90, "latitude must be between -90 and 90")
+            .max(90, "latitude must be between -90 and 90"),
         ],
         {
           error:
-            "location coordinates must be a tuple of [latitude, longitude]",
+            "location coordinates must be a tuple of [longitude, latitude]",
         },
       ),
     },
@@ -42,7 +42,9 @@ export const createBookingSchema = z.object({
     .date({ error: "scheduledAt must be a valid date" })
     .refine((d) => d > new Date(), "scheduledAt must be a future date")
     .refine(
-      (d) => d.getTime() <= Date.now() + MAX_SCHEDULE_DAYS_AHEAD * 24 * 60 * 60 * 1000,
+      (d) =>
+        d.getTime() <=
+        Date.now() + MAX_SCHEDULE_DAYS_AHEAD * 24 * 60 * 60 * 1000,
       `scheduledAt must be within ${MAX_SCHEDULE_DAYS_AHEAD} days from now`,
     )
     .optional(),

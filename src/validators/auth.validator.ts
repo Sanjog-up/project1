@@ -16,7 +16,6 @@ export const registerSchema = z.object({
   password: z
     .string({ error: "password is required" })
     .min(6, "password must be at least 6 characters long")
-    .max(12, "password must be at most 12 characters long")
     .refine(
       (p) => Buffer.byteLength(p) <= 72,
       "password is too long (max 72 bytes)",
