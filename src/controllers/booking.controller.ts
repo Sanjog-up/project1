@@ -418,7 +418,7 @@ export const getAllBookings = async (req: Request, res: Response) => {
 
 //! expire bookings
 export const expireBookings = () => {
-  setInterval(async () => {
+  const run = async () => {
     try {
       await Booking.updateMany(
         { status: BookingStatus.Requested, expiresAt: { $lte: new Date() } },
@@ -427,7 +427,11 @@ export const expireBookings = () => {
     } catch (error) {
       console.error("Error expiring bookings:", error);
     }
-  }, 60 * 1000); // Run every minute
+  };
+  void run(); // Run immediately after a restart
+  const timer = setInterval(run, 60 * 1000); // Run every minute
+  timer.unref(); // Allow the process to exit if this is the only active timer
+  return timer; // Return the timer in case we want to clear it later
 };
 
 //! get booking by ID
