@@ -33,7 +33,7 @@ const ACTIVE_JOB_STATUSES = [
 export const createBooking = async (req: Request, res: Response) => {
   const { serviceType, description, location, scheduledAt } = req.body ?? {};
   const [lng, lat] = location.coordinates;
-  const scheduledDate : Date | undefined = scheduledAt;
+  const scheduledDate: Date | undefined = scheduledAt;
 
   const activeBookingsCount = await Booking.countDocuments({
     customer: req.user!._id,
@@ -429,7 +429,7 @@ export const expireBookings = () => {
     }
   };
   void run(); // Run immediately after a restart
-  const timer = setInterval(run, 60 * 1000); // Run every minute
+  const timer = setInterval(run, 5 * 60 * 1000); // Run every minute
   timer.unref(); // Allow the process to exit if this is the only active timer
   return timer; // Return the timer in case we want to clear it later
 };

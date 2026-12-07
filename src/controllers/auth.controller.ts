@@ -100,37 +100,9 @@ export const beWorker = async (req: Request, res: Response) => {
     throw new AppError("You are already registered as worker", 400);
   }
 
-  const body = req.body ?? {};
-  const skills = parseJsonField(body.skills, "skills");
-  const location = parseJsonField(body.location, "location");
-  const experience =
-    body.experience === undefined ? 0 : Number(body.experience);
-  const hourlyRate =
-    body.hourlyRate === undefined ? 150 : Number(body.hourlyRate);
-  const serviceRadiusKm =
-    body.serviceRadiusKm === undefined ? 10 : Number(body.serviceRadiusKm);
-  const bio = body.bio;
-  if (typeof bio !== "string" || bio.trim().length < 25) {
-    throw new AppError("bio is required & must be 25 chars long", 400);
-  }
-  if (
-    ![experience, hourlyRate, serviceRadiusKm].every(
-      (n) => Number.isFinite(n) && n >= 0,
-    )
-  ) {
-    throw new AppError(
-      "experience, hourlyrate & serviceradiuskm must be numbers",
-      400,
-    );
-  }
+  const { skills, experience, bio, hourlyRate, serviceRadiusKm, location } = req.body ?? {};
+  const coords = location?.coordinates;
 
-  if (
-    !Array.isArray(skills) ||
-    skills.length === 0 ||
-    !skills.every((s: unknown) => typeof s === "string" && s.trim())
-  ) {
-    throw new AppError("skills must be a non-empty array", 400);
-  }
   const cleanedSkills: string[] = Array.from(
     new Set(skills.map((s: string) => s.trim().toLowerCase())),
   );
@@ -147,22 +119,6 @@ export const beWorker = async (req: Request, res: Response) => {
     const invalidSkills = cleanedSkills.filter((s) => !validSlugs.includes(s));
     throw new AppError(
       `Invalid skills provided: ${invalidSkills.join(", ")}. Please provide valid skills.`,
-      400,
-    );
-  }
-
-  const coords = location?.coordinates;
-  if (
-    !Array.isArray(coords) ||
-    coords.length !== 2 ||
-    !coords.every(
-      (c: unknown) => typeof c === "number" && Number.isFinite(c),
-    ) ||
-    Math.abs(coords[0]) > 180 ||
-    Math.abs(coords[1]) > 90
-  ) {
-    throw new AppError(
-      "location must be provided with valid coordinates [lng, lat]",
       400,
     );
   }
