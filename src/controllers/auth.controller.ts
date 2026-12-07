@@ -23,9 +23,7 @@ export const Register = async (req: Request, res: Response) => {
   const { full_name, email, password, phone } = req.body ?? {};
   const image = req.file;
 
-  const existingUser = await User.findOne({
-    email: email.toLowerCase(),
-  });
+  const existingUser = await User.findOne({email});
   if (existingUser) {
     throw new AppError("Email already registered", 400);
   }
@@ -34,7 +32,7 @@ export const Register = async (req: Request, res: Response) => {
 
   const user = new User({
     full_name,
-    email: email.toLowerCase(),
+    email,
     password: hashedPassword,
     phone,
     role: Role.USER,
@@ -72,15 +70,6 @@ export const login = async (req: Request, res: Response) => {
   const user = await User.findOne({ email }).select("+password");
   const matched = await comparePassword(password, user?.password ?? DUMMY_HASH);
   if(!user || !matched) {
-    throw new AppError("email or password does not match", 401);
-  }
-  if (!user) {
-    throw new AppError("email or password does not match", 401);
-  }
-
-  const isPasswordMatched = await comparePassword(password, user.password);
-
-  if (!isPasswordMatched) {
     throw new AppError("email or password does not match", 401);
   }
 

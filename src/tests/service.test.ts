@@ -16,7 +16,7 @@ const tokenFor = async(email: string, role: Role) => {
 }
 
 const create = (token: string, body: object) => 
-    request(app).post("api/services").set("Authorization", `Bearer ${token}`).send(body);
+    request(app).post("/api/services").set("Authorization", `Bearer ${token}`).send(body);
 
 describe("POST /api/services", () => {
     it("should create a new service", async () => {
@@ -25,7 +25,7 @@ describe("POST /api/services", () => {
             price: 100
         });
         expect(res.status).toBe(201);
-        expect(res.body.data.slug).toBe("Test Service");
+        expect(res.body.data.slug).toBe("test-service");
     });
 
     it("forbids a normal user to create a service", async () => {
@@ -37,9 +37,9 @@ describe("POST /api/services", () => {
     });
 
     it.each([
-        ["missing name", { price: 100 }, "Name is required"],
-        ["missing price", { name: "Test Service" }, "Price is required"],
-        ["invalid price", { name: "Test Service", price: -10 }, "Price must be a positive number"]
+        ["missing name", { price: 100 }, "name is required"],
+        ["missing price", { name: "Test Service" }, "price must be a number"],
+        ["invalid price", { name: "Test Service", price: -10 }, "price must be greater than or equal to 1 (NPR)"],
     ])("should return 400 for %s", async (_desc, body, expectedMessage) => {
         const res = await create(await tokenFor("a@test.com", Role.ADMIN), body);  
         expect(res.status).toBe(400);
