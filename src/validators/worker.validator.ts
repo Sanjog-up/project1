@@ -1,4 +1,3 @@
-import { beWorker } from './../controllers/auth.controller';
 import { z } from "zod";
 
 export const availablitySchema = z.object({

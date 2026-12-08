@@ -15,7 +15,7 @@ import { generateJwtToken } from "../utils/jwt.utils";
 import { WorkerProfile } from "../models/worker.model";
 import { Role } from "../types/enum.types";
 import { Service } from "../models/services.model";
-import { parseJsonField } from "../utils/parseJsonField.utils";
+
 
 const folder = "/profile_image";
 
@@ -173,7 +173,7 @@ export const beWorker = async (req: Request, res: Response) => {
       user: userId,
       skills: cleanedSkills,
       experience: experience,
-      bio: bio.trim(),
+      bio: bio,
       hourlyRate,
       serviceRadiusKm,
       citizenshipFront: frontDoc,

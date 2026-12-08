@@ -39,7 +39,7 @@ describe("POST /api/services", () => {
     it.each([
         ["missing name", { price: 100 }, "name is required"],
         ["missing price", { name: "Test Service" }, "price must be a number"],
-        ["invalid price", { name: "Test Service", price: -10 }, "price must be greater than or equal to 1 (NPR)"],
+        ["invalid price", { name: "Test Service", price: -10 }, "price must be greater than or equal to 1(NPR)"],
     ])("should return 400 for %s", async (_desc, body, expectedMessage) => {
         const res = await create(await tokenFor("a@test.com", Role.ADMIN), body);  
         expect(res.status).toBe(400);
