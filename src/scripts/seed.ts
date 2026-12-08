@@ -17,7 +17,7 @@ const services = [
   {
     name: "Electrical",
     slug: "electrical",
-    price: 800,
+    price: 700,
     requireLicense: true,
     description:
       "Wiring, lighting installation, and other electrical services.",
@@ -25,7 +25,7 @@ const services = [
   {
     name: "Cleaning",
     slug: "cleaning",
-    price: 800,
+    price: 500,
     requireLicense: false,
     description:
       "House cleaning, office cleaning, and other cleaning services.",
@@ -33,14 +33,14 @@ const services = [
   {
     name: "Carpentry",
     slug: "carpentry",
-    price: 800,
+    price: 700,
     requireLicense: true,
     description: "Furniture making, repairs, and other carpentry services.",
   },
   {
     name: "Painting",
     slug: "painting",
-    price: 800,
+    price: 500,
     requireLicense: false,
     description: "Interior and exterior painting services.",
   },

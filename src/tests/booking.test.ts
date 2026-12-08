@@ -31,6 +31,7 @@ const makeWorker = async (email: string) => {
   });
   return { user, token: generateJwtToken(user._id) };
 };
+
 describe("PATCH /api/bookings/:id/accept", () => {
   it("lets only 1 worker accept the same booking", async () => {
     const customer = await makeUser("customer@test.com", Role.USER);

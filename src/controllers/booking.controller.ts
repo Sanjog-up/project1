@@ -429,7 +429,7 @@ export const expireBookings = () => {
     }
   };
   void run(); // Run immediately after a restart
-  const timer = setInterval(run, 5 * 60 * 1000); // Run every minute
+  const timer = setInterval(run, 5 * 60 * 1000); // Run every 5 minutes
   timer.unref(); // Allow the process to exit if this is the only active timer
   return timer; // Return the timer in case we want to clear it later
 };
