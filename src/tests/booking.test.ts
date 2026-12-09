@@ -1,36 +1,11 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
 import app from "../app";
-import User from "../models/user.models";
 import { Role } from "../types/enum.types";
 import { Booking, BookingStatus } from "../models/booking.model";
 import { WorkerProfile } from "../models/worker.model";
 import { generateJwtToken } from "../utils/jwt.utils";
-
-const fakeDoc = { public_id: "x", path: "x", format: "jpg" };
-
-const makeUser = (email: string, role: Role) =>
-  User.create({
-    full_name: "Test User",
-    email,
-    password: "Password123!",
-    role,
-  });
-
-const makeWorker = async (email: string) => {
-  const user = await makeUser(email, Role.WORKER);
-  await WorkerProfile.create({
-    user: user._id,
-    citizenshipBack: fakeDoc,
-    citizenshipFront: fakeDoc,
-    skills: ["plumbing"],
-    experience: 2,
-    bio: "Experienced plumber with two years of work",
-    isVerified: true,
-    location: { type: "Point", coordinates: [85, 27] },
-  });
-  return { user, token: generateJwtToken(user._id) };
-};
+import { makeUser, makeWorker, makeBooking } from "./helpers";
 
 describe("PATCH /api/bookings/:id/accept", () => {
   it("lets only 1 worker accept the same booking", async () => {
@@ -81,18 +56,6 @@ describe("PATCH /api/bookings/:id/accept", () => {
     expect(res.status).toBe(409);
   });
 });
-const makeBooking = (customerId: any, extra: object = {}) =>
-  Booking.create({
-    customer: customerId,
-    serviceType: "plumbing",
-    location: {
-      type: "Point",
-      coordinates: [85, 27],
-      address: "Kathmandu, Nepal",
-    },
-    expiresAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hour from now
-    ...extra,
-  });
 
 describe("PATCH /api/bookings/:id/release", () => {
   it("lets a worker release a booking they have accepted", async () => {
