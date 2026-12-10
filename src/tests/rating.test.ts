@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import request from "supertest";
 import app from "../app";
 import { Role } from "../types/enum.types";
-import { Booking, BookingStatus } from "../models/booking.model";
+import { BookingStatus } from "../models/booking.model";
 import { WorkerProfile } from "../models/worker.model";
 import { makeBooking, makeUser, makeWorker } from "./helpers";
 import { generateJwtToken } from "../utils/jwt.utils";
@@ -74,14 +74,13 @@ describe("POST /api/ratings", () => {
     it.each([
         ["score above 5" , {score: 6}, "score must be"],
         ["non-integer score", { score: 3.5}, "score must be"],
-        ["missing score", {}, "score must be"],
-        ["invalid bookingId", { bookingId: "abc", score: 2}, "invalid bookingId"]
+        ["missing score", {score: undefined}, "score must be"],
+        ["invalid bookingId", { bookingId: "abc", score: 2}, "bookingId must be a valid"],
     ])
-    ("returns 400 ofr %s", async(_ll, override, msg) => {
+    ("returns 400 for %s", async(_l, override, msg) => {
         const { customerToken, booking } = await setup();
         const res = await rate(customerToken, {
             bookingId: String(booking._id),
-            score: 5,
             ...override
         });
         expect(res.status).toBe(400);
