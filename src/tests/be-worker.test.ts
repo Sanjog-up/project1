@@ -31,3 +31,18 @@ const send = (token:string, opts: { bio?: string; skills?: string; front?: boole
     return req;
 };
 
+const setup = async() => {
+    await Service.create({ name: "Plumbing", slug: "plumbing", price: 500});
+    const user = await makeUser("u@test.com", Role.USER);
+    return { user, token: generateJwtToken(user._id)}
+};
+
+describe("POST /api/auth/be-worker", () => {
+    it("registers a worker and promotes the user's role", async()=> {
+        const { user, token } = await setup();
+        const res = await send(token);
+        expect(res.status).toBe(201);
+        expect((await User.findById(user._id))!.role).toBe(Role.WORKER);
+        expect(await WorkerProfile.countDocuments({ user: user._id})).toBe(1);
+    })
+})
