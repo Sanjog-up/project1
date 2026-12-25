@@ -45,6 +45,6 @@ export const beWorkerSchema = z.object({
     .trim()
     .min(25, "bio must be at least 25 characters long"),
     experience: num("experience", 0),
-    hourlyRate: num("hourlyRate", 0),
+    hourlyRate: num("hourlyRate", 150),
     serviceRadiusKm: num("serviceRadiusKm", 10),
 });

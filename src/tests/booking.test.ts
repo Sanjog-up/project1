@@ -6,6 +6,72 @@ import { Booking, BookingStatus } from "../models/booking.model";
 import { WorkerProfile } from "../models/worker.model";
 import { generateJwtToken } from "../utils/jwt.utils";
 import { makeUser, makeWorker, makeBooking } from "./helpers";
+import { Service } from "../models/services.model";
+
+describe("POST /api/bookings", () => {
+const body = {
+      serviceType: "plumbing",
+      description: "Leaking pipe",
+      location: {
+        address: "Kathmandu, Nepal",
+        coordinates: [85, 27]
+      },
+    }
+
+    const create = (token:string, data: object) =>
+       request(app)
+      .post("/api/bookings")
+      .set("Authorization", `Bearer ${token}`)
+      .send(data);
+
+    const setup = async() => {
+      await Service.create({ name: "Plumbing", slug: "plumbing", price: 500});
+      const user = await makeUser("u@test.com", Role.USER);
+      return{ user, token: generateJwtToken(user._id)};
+    }
+
+    it("creates a booking for user", async() => {
+      const { user, token } = await setup();
+      const res = await create(token, body);
+      expect(res.status).toBe(201);
+      expect(res.body.data.serviceType).toBe("plumbing");
+      expect(res.body.data.price).toBe(500);
+      expect(String(res.body.data.customer)).toBe(String(user._id));
+      expect(await Booking.countDocuments({ customer: user._id})).toBe(1);
+    });
+
+    it("returns 401 without a token", async() => {
+      const res = await request(app).post("/api/bookings").send(body);
+      expect(res.status).toBe(401);
+    })
+
+    it("forbids a worker from creating a booking", async() => {
+      const w = await makeWorker("w@test.com");
+      const res = await create(w.token, body);
+      expect(res.status).toBe(403)
+    });
+
+    it.each([
+      ["missing coordinates", { location: { address: "kathmandu"}}, "coordinates"],
+      ["longitude out of range", { location: { address: "Kathmnadu", coordinates:[ 200, 27]}}, "longitude"],
+      ["missing adddress", {location: { coordinates: [86, 28]}}, "address"],
+      [" a past scheduledAt", { scheduledAt: new Date(Date.now() - 60_000).toISOString() }, "scheduledAt"],
+      ["an unknown service", {serviceType: "astronaut"}, "Service type"],
+    ])("returns 400 for %s", async(_label, override, msg) => {
+      const { token } = await setup();
+      const res = await create(token, {...body, ...override});
+      expect(res.status).toBe(400);
+      expect(res.body.message).toContain(msg);
+    });
+
+    it("returns 409 if user has 5 active bookings", async() => {
+      const { user, token } = await setup();
+      for(let i =0; i< 5; i++) await makeBooking(user._id);
+      const res = await create(token, body);
+      expect(res.status).toBe(409);
+    })
+  })
+
 
 describe("PATCH /api/bookings/:id/accept", () => {
   it("lets only 1 worker accept the same booking", async () => {
@@ -50,7 +116,7 @@ describe("PATCH /api/bookings/:id/accept", () => {
     const fourth = await makeBooking(customer._id);
 
     const res = await request(app)
-      .patch(`/api/bookings/${fourth._id}/accept`) // api, not app
+      .patch(`/api/bookings/${fourth._id}/accept`)
       .set("Authorization", `Bearer ${w.token}`);
 
     expect(res.status).toBe(409);
