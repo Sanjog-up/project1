@@ -4,6 +4,7 @@ import User from "../models/user.models";
 import app from "../app";
 import {Role} from "../types/enum.types";
 import {generateJwtToken} from "../utils/jwt.utils";
+import { Service } from "../models/services.model";
 
 const tokenFor = async(email: string, role: Role) => { 
     const u = await User.create({
@@ -51,4 +52,21 @@ describe("POST /api/services", () => {
         await create(token, { name: "Duplicate Service", price: 100 });
         expect((await create(token, { name: "Duplicate Service", price: 200 })).status).toBe(400);
     });
+})
+
+describe("GET /api/services", () => {
+    it("lists active services without a token", async() => {
+     await Service.create({ name: "Plumbing", slug: "plumbing", price: 400});
+        const res = await request(app).get("/api/services");
+        expect(res.status).toBe(200);
+        expect(res.body.data).toHaveLength(1);
+        expect(res.body.data[0].slug).toBe("plumbing");
+    })
+
+    it("hides any inactive services", async()=> {
+        await Service.create({ name: "Leakage", slug: "leakage", price: 400, isActive: false});
+        const res = await request(app).get("/api/services");
+        expect(res.status).toBe(200);
+        expect(res.body.data).toHaveLength(0);
+    })
 })
