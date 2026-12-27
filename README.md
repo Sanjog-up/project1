@@ -2,6 +2,10 @@
 
 ![CI](https://github.com/Sanjog-up/project1/actions/workflows/ci.yml/badge.svg)
 
+**Live API:** https://project1-ncdy.onrender.com
+
+> Hosted on a free tier: the first request after a period of inactivity can take about 50 seconds while the server wakes up.
+
 Urban Company-style backend: customers post a service request, nearby verified workers accept it, and both sides rate each other afterwards.
 
 **Stack:** Node.js, Express 5, TypeScript, MongoDB(Mongoose), Zod, JWT, Cloudinary, Vitest + Supertest.
