@@ -14,6 +14,16 @@ import ratingRoutes from "./routes/rating.routes";
 import rateLimit from "express-rate-limit";
 
 const app = express();
+app.use((req, res, next) => {
+  const start = performance.now();
+  res.on("finish", () => {
+    if(process.env.NODE_ENV === "test") return;
+    const ms = (performance.now() - start).toFixed(0);
+    console.log(`${req.method} ${req.originalUrl} ${req.statusCode}
+      ${ms}ms`);
+  })
+  next();
+})
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,
