@@ -92,5 +92,7 @@ bookingSchema.index({ location: "2dsphere" });
 bookingSchema.index({ customer: 1, status: 1 });
 bookingSchema.index({ worker: 1, status: 1 });
 bookingSchema.index({ status: 1, expiresAt: 1 });
+bookingSchema.index({ customer: 1, createdAt: -1 });
+bookingSchema.index({ worker: 1, createdAt: -1 });
 
 export const Booking = model<IBooking>("Booking", bookingSchema);

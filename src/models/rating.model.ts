@@ -69,5 +69,6 @@ ratingSchema.pre("validate", function () {
 
 ratingSchema.index({ booking: 1, from: 1 }, { unique: true });
 ratingSchema.index({ to: 1, ratedRole: 1 });
+ratingSchema.index({ to: 1, createdAt: -1 });
 
 export const Rating = model<IRating>("Rating", ratingSchema);

@@ -79,8 +79,8 @@ export const getServiceById = async (req: Request, res: Response) => {
     throw new AppError("Invalid service ID", 400);
   }
   const service = mongoose.isValidObjectId(id)
-    ? await Service.findOne({ _id: id, isActive: true })
-    : await Service.findOne({ slug: id.toLowerCase(), isActive: true });
+    ? await Service.findOne({ _id: id, isActive: true }).lean()
+    : await Service.findOne({ slug: id.toLowerCase(), isActive: true }).lean();
 
   if (!service) {
     throw new AppError("Service not found", 404);

@@ -78,7 +78,7 @@ export const createBooking = async (req: Request, res: Response) => {
 
 //! get available bookings for workers
 export const getAvailableBookings = async (req: Request, res: Response) => {
-  const worker = await WorkerProfile.findOne({ user: req.user!._id });
+  const worker = await WorkerProfile.findOne({ user: req.user!._id }).lean();
   if (!worker) {
     throw new AppError("Worker profile not found", 404);
   }
@@ -157,7 +157,7 @@ export const acceptBooking = async (req: Request, res: Response) => {
     throw new AppError("Invalid booking ID", 400);
   }
 
-  const worker = await WorkerProfile.findOne({ user: req.user!._id });
+  const worker = await WorkerProfile.findOne({ user: req.user!._id }).lean();
   if (!worker) {
     throw new AppError("Worker profile not found", 404);
   }
